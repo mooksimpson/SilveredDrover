@@ -409,27 +409,29 @@ kbd{font:600 11px var(--f-ui);background:#e6d7b8;border:1px solid #c7b18a;border
 #lkTop{position:absolute;left:14px;top:var(--t);color:#fff7e4;text-shadow:0 1px 3px rgba(30,18,8,.9),0 0 12px rgba(30,18,8,.6)}
 #lkTop b{display:block;font:400 24px/1.05 var(--f-display)}
 #lkTop #lkScore{display:block;font:400 25px/1.1 var(--f-display)}#lkTop span{font-size:14px;font-variant-numeric:tabular-nums}
-#lkMore{display:block}
+#lkMore{display:block}#lkTop #lkTime{display:block;font:400 40px/1 var(--f-display);margin-bottom:4px}
+#lkFull{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:var(--b);width:46px;height:46px;padding:11px;border:0;border-radius:50%;background:rgba(48,32,20,.42);color:#fff7e4;cursor:pointer}#lkFull[hidden]{display:none}#lkFull:hover{background:rgba(48,32,20,.65)}#lkFull svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#lkFull .i{display:none}#lkFull.on .i{display:inline}#lkFull.on .o{display:none}
 #lkHint{position:absolute;left:50%;bottom:calc(var(--b) + 34px);transform:translateX(-50%);width:min(86vw,560px);text-align:center;font:400 20px/1.25 var(--f-display);color:#fff7e4;text-shadow:0 1px 3px rgba(30,18,8,.95),0 0 14px rgba(30,18,8,.8)}
 #lkMap{position:absolute;right:12px;top:var(--t);width:clamp(140px,40vw,210px);aspect-ratio:1;border-radius:50%;overflow:hidden}
 #lkMapC{width:100%;height:100%;display:block}
 #lkSay{position:absolute;left:0;top:0;width:max-content;max-width:88vw;text-align:center;font:italic 400 clamp(25px,6.5vw,36px)/1.1 var(--f-display);color:#fff7e4;text-shadow:0 2px 3px rgba(30,18,8,.95),0 0 14px rgba(30,18,8,.85)}
-#lkPerf{position:absolute;left:14px;top:calc(var(--t) + 70px);width:250px;padding:12px;pointer-events:auto}#lkPerf p{margin:0 0 8px;font:500 15px var(--f-ui);font-variant-numeric:tabular-nums}#lkPerfR{display:grid;gap:6px}#lkPerfR button{min-height:40px;font-size:14px;text-align:left}
+#lkPerf{position:absolute;left:14px;top:calc(var(--t) + 114px);width:250px;padding:12px;pointer-events:auto}#lkPerf p{margin:0 0 8px;font:500 15px var(--f-ui);font-variant-numeric:tabular-nums}#lkPerfR{display:grid;gap:6px}#lkPerfR button{min-height:40px;font-size:14px;text-align:left}
 #lkCard{position:absolute;left:50%;bottom:calc(var(--b) + 6px);transform:translateX(-50%);width:min(520px,calc(100vw - 28px));box-sizing:border-box;padding:18px 20px 20px;pointer-events:auto}
 #lkCard h1{margin:0;font:400 38px/1 var(--f-display)}
 #lkCard p{margin:10px 0 0;font:400 18px/1.35 var(--f-display)}
 #lkCard .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 #lkCard .row button{flex:1 1 150px;min-height:50px;font-size:16px}
 #lkLoad{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:var(--cream);color:var(--umber);font:italic 400 26px/1.2 var(--f-display);text-align:center;transition:opacity .8s}
-@media (max-width:640px){#lkTop b{font-size:21px;max-width:44vw}#lkHint{font-size:18px}}
+@media (max-width:640px){#lk:has(#lkCard:not([hidden])) #lkFull{bottom:auto;top:var(--t)}#lkTop b{font-size:21px;max-width:44vw}#lkHint{font-size:18px}}
 @media (max-height:520px){#lkHint{bottom:var(--b);width:44vw}#lkCard h1{font-size:28px}#lkCard p{font-size:16px;margin-top:6px}}
 </style>
 <div id="lkLoad">Planting the paddock</div>
 <div id="lk">
-  <div id="lkTop" hidden><span id="lkScore"></span><span id="lkMore"></span></div>
+  <div id="lkTop" hidden><span id="lkTime" role="timer" aria-label="Time left"></span><span id="lkScore"></span><span id="lkMore"></span></div>
   <div id="lkHint" aria-live="polite"></div>
   <div id="lkMap" hidden><canvas id="lkMapC" role="img" aria-label="Map: sheep are white, foxes orange, cows red, horses brown"></canvas></div>
   <div id="lkSay" hidden></div>
+  <button id="lkFull" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="i" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
   <div id="lkPerf" class="panel" hidden><p id="lkFps">Measuring</p><div id="lkPerfR"></div></div>
   <section id="lkCard" class="panel" hidden><h1 id="lkH"></h1><p id="lkP"></p><p id="lkP2"></p>
     <div class="row"><button type="button" class="primary" id="lkGo1">Play as the sphere</button></div></section>
@@ -2919,7 +2921,7 @@ function frameBody(){
    Everything below is the new game. The landscape, sheep, light and paint come from Golden Summers.
    Numbers worth playing with are all in TUNE.
    ===================================================================== */
-const TUNE={R:5,speed:12,sprint:1.9,jump:20,gravity:27,bump:3.4,
+const TUNE={hang:1,R:5,speed:12,sprint:1.9,jump:20,gravity:27,bump:3.4,
   /* how things sit on the sphere: size, leg stretch, how far they stick out */
   sheep:{size:2.17,stretch:1.4,out:1.05},horse:{size:1.3,stretch:1.25,out:1.65},wheat:{size:1.25,stretch:1,out:-.25,plant:1,sep:.2},
   cow:{size:1.25,stretch:1.2,out:1.35},fox:{size:1.9,stretch:1.3,out:.85},maize:{size:1.05,stretch:1,out:-.5,plant:1,sep:.2},thistle:{size:1.1,stretch:1,out:-.45,plant:1,sep:.2},burr:{size:1.5,stretch:1,out:.12,plant:1,sep:.16},
@@ -3003,7 +3005,7 @@ function sphereStep(dt,t,moving){
   let smile=null;
   if(S.still>TUNE.idle||LK.mode==='title'||LK.over){            /* left alone: turn right round to you, then a small smile */
     if(!S.faced){S.faced=true;S.tv=0}const c=camera.position,off=turnTo(Math.atan2(c.x-S.x,c.z-S.z),clamp(Math.atan2(S.y-c.y,Math.hypot(c.x-S.x,c.z-S.z))-.56,-.9,.4),TUNE.turnTo,dt);
-    if(off<.3)smile=LK.fin&&LK.fin.t>5.7?TUNE.bigSmile:TUNE.smile}
+    if(off<.3)smile=LK.fin&&LK.fin.p>5.7&&LK.fin.p<8.3?TUNE.bigSmile:TUNE.smile}
   if(S.sp>.25&&!(S.still>TUNE.idle)){const h=Math.atan2(S.vx,S.vz);let roll=1;
     if(S.leaving==null&&S.faced&&moving){S.leaving=1;S.tv=0}
     if(moving||!S.faced){const off=turnTo(h,-.56,S.faced?TUNE.turnAway:6,dt);if(S.faced){roll=1-smooth(.15,1.5,off);if(off<.12){S.faced=false;S.leaving=null}}}
@@ -3043,10 +3045,10 @@ function runOver(){for(const q of A.allSheep)if(!q.taken&&Math.hypot(q.x-S.x,q.z
   for(const h of LK.horses)if(!h.taken&&Math.hypot(h.x-S.x,h.z-S.z)<TUNE.bump+.6){h.taken=true;h.sh.visible=false;stick(h.kind,h.g,h);got(h.kind);callOut(h.kind);bubble(.5);if(h.kind==='horse'){h.r.mesh.material.emissiveIntensity=.7;neigh()}else h.kind==='cow'?moo():yap()}
   reap();reapCrops()}
 /* ---------- nightfall: up it goes, shakes like a wet dog, everything flies off ---------- */
-function startFinale(){LK.over=true;hud(true);$('lkMap').hidden=true;hint('');LK.fin={t:0,said:false,done:false,T:LK.t-LK.t0,n:LK.nSheep,sp:speciesN(),G:Object.assign({},LK.got)};LK.stuck.forEach(k=>{k.off=3.15+Math.random()*1.75})}
+function startFinale(){LK.over=true;hud(true);$('lkMap').hidden=true;hint('');LK.fin={t:0,p:0,said:false,done:false,T:LK.t-LK.t0,n:LK.nSheep,sp:speciesN(),G:Object.assign({},LK.got)};LK.stuck.forEach(k=>{k.off=3.15+Math.random()*1.75})}
 const _wv=new THREE.Vector3(),_wq=new THREE.Quaternion();
-function finaleStep(dt,t){const F=LK.fin;if(!F){S.lift=0;S.g.rotation.set(0,0,0);return}F.t+=dt;const T=F.t;
-  S.lift=22*smooth(.4,3.1,T)-13*smooth(6.4,8.8,T);
+function finaleStep(dt,t){const F=LK.fin;if(!F){S.lift=0;S.g.rotation.set(0,0,0);return}F.t+=dt;const T=F.p=F.t<3?F.t:Math.max(3,F.t-TUNE.hang);
+  S.lift=22*smooth(.4,2.95,T)-13*smooth(6.4,8.8,T);
   const env=smooth(3,3.35,T)*(1-smooth(4.9,5.5,T)),an=Math.sin(T*25)*.62*env;                      /* the shake rolls it about the line towards you */
   _ax.set(Math.sin(S.fy),0,Math.cos(S.fy));S.g.quaternion.setFromAxisAngle(_ax,an);if(env>.3&&(F.fl||0)<T){F.fl=T+.1;noiseHit(700,240,.1,.34,1.2)}
   for(let i=LK.stuck.length-1;i>=0;i--){const k=LK.stuck[i];if(T<k.off)continue;LK.stuck.splice(i,1);S.g.updateMatrixWorld(true);A.group.attach(k.o);
@@ -3074,7 +3076,7 @@ function makeFlies(){const n=TUNE.flies[COARSE?0:1],g=new THREE.BufferGeometry()
   FLY={m,g,p,a,n,on:0,L:Array.from({length:n},()=>({st:0,v:new THREE.Vector3(),s:Math.random()*TAU,y:0,out:0}))}}
 function clearFlies(){if(!FLY)return;FLY.on=0;FLY.L.forEach((f,i)=>{f.st=0;FLY.a[i*2]=0});FLY.g.attributes.aF.needsUpdate=true}
 function flyStep(dt,t){if(!FLY)return;const F=LK.fin;FLY.m.visible=!!F;if(!F)return;const{p,a,L,n}=FLY,h=new THREE.Vector2();renderer.getDrawingBufferSize(h);FLY.m.material.uniforms.uPx.value=h.y*(camera.aspect<.9?1.25:.75);
-  const want=n*smooth(3.05,5.3,F.t);while(FLY.on<want&&FLY.on<n){const i=FLY.on++,f=L[i],y=Math.random()*2-1,q=Math.sqrt(1-y*y),b=Math.random()*TAU;_wv.set(Math.cos(b)*q,y,Math.sin(b)*q);
+  const want=n*smooth(3.05,5.3,F.p);while(FLY.on<want&&FLY.on<n){const i=FLY.on++,f=L[i],y=Math.random()*2-1,q=Math.sqrt(1-y*y),b=Math.random()*TAU;_wv.set(Math.cos(b)*q,y,Math.sin(b)*q);
     p[i*3]=S.g.position.x+_wv.x*TUNE.R*1.06;p[i*3+1]=S.g.position.y+_wv.y*TUNE.R*1.06;p[i*3+2]=S.g.position.z+_wv.z*TUNE.R*1.06;f.v.copy(_wv).multiplyScalar(7+Math.random()*13);f.v.y+=2+Math.random()*4;f.st=1}
   for(let i=0;i<FLY.on;i++){const f=L[i],k=i*3;a[i*2]=Math.min(1,a[i*2]+dt*4);if(f.st===1){const dr=Math.exp(-dt*1.35);f.v.multiplyScalar(dr);f.v.y-=dt*2.5;   /* light as they are, they float more than fall */
       const w=1.5;p[k]+=(f.v.x+Math.sin(t*1.7+f.s)*w)*dt;p[k+1]+=(f.v.y+Math.sin(t*2.3+f.s*2)*.7)*dt;p[k+2]+=(f.v.z+Math.cos(t*1.4+f.s*1.3)*w)*dt;
@@ -3087,11 +3089,11 @@ const LINES={beaut:'What a beaut!',pearler:'What a pearler!',ripper:'Little ripp
   sheep1:'Sheep!',sheep2:'Another sheep!',sheep3:'What a woolly one!',sheep4:'Come on Jumbuck',horse1:'Come on horsie!',horse2:'Giddy up, horse!',cow1:'Moo Cow!',cow2:'Big cow!',fox1:'Fox!',fox2:'Got the fox!'};
 const VOX={},CHAT=['beaut','pearler','ripper','beauty'];let voxBusy=0,voxLoad=false,sayT=0,chatT=0,lastChat='',sheepCall=0;
 let voxP=null,catchT=0;function loadVoice(){return voxP||(voxP=fetchVoice())}
-async function fetchVoice(){const c=audio();if(!c||voxLoad)return;voxLoad=true;await Promise.all(Object.keys(LINES).map(async k=>{try{const b=await fetch('audio/voice/'+k+'.mp3').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()});VOX[k]=await new Promise((ok,no)=>c.decodeAudioData(b,ok,no))}catch(e){}}))}
-function say(k,late){const c=audio(),b=VOX[k];if(c&&b){const n=c.createBufferSource(),g=c.createGain();n.buffer=b;n.playbackRate.value=.97+Math.random()*.06;g.gain.value=1;n.connect(g);g.connect(c.destination);n.start(c.currentTime+(late||0));window._duckUntil=performance.now()+2200}
-  const e=$('lkSay');e.textContent=LINES[k];sayT=LK.t+Math.max(1.9,(b?b.duration:LINES[k].length*.07)+(late||0)+.3);voxBusy=LK.t+(b?b.duration:1.4)}
+async function fetchVoice(){const c=audio();if(!c||voxLoad)return;voxLoad=true;await Promise.all(Object.keys(LINES).map(async k=>{try{const b=await fetch('audio/voice/'+k+'.mp3',{cache:'no-cache'}).then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()});VOX[k]=await new Promise((ok,no)=>c.decodeAudioData(b,ok,no))}catch(e){}}))}
+function say(k,late){const c=audio(),b=VOX[k];if(c&&b){const n=c.createBufferSource(),g=c.createGain();n.buffer=b;n.playbackRate.value=.97+Math.random()*.06;g.gain.value=1;n.connect(g);g.connect(c.destination);n.start(c.currentTime+(late||0));window._duckUntil=performance.now()+((late||0)+b.duration-1)*1000}
+  const e=$('lkSay');e.textContent=LINES[k];sayT=LK.t+Math.max(1.9,(b?b.duration-1.5:LINES[k].length*.07)+(late||0)+.3);voxBusy=LK.t+(late||0)+(b?b.duration-1.6:1.4)}
 /* animals get called out; a run of sheep doesn't get shouted one by one */
-function callOut(kind){catchT=LK.t;if(kind==='sheep'){sheepCall++;if(LK.t<voxBusy+.15)return;say(sheepCall%5===0?'sheep4':pick(sheepCall<2?['sheep1']:['sheep1','sheep2','sheep3']),.45)}else say(kind+(Math.random()<.5?1:2),.9);chatT=Math.max(chatT,LK.t+5)}
+function callOut(kind){catchT=LK.t;if(kind==='sheep'){sheepCall++;if(LK.t<voxBusy+.15)return;say(sheepCall%5===0?'sheep4':pick(sheepCall<2?['sheep1']:['sheep1','sheep2','sheep3']),.1)}else say(kind+(Math.random()<.5?1:2),.5);chatT=Math.max(chatT,LK.t+5)}
 function chatter(){if(LK.fin||LK.mode!=='sphere')return;if(!chatT)chatT=LK.t+8;const quiet=LK.t>voxBusy+1;
   /* half a minute without catching a thing: a nudge, or the brewery if they've got next to nothing after a full minute */
   if(LK.t-catchT>30&&quiet&&freeSheep().length&&LK.hour<19.6){const hopeless=LK.t-LK.t0>60&&LK.stuck.length<4;say(hopeless?'slow':'more');catchT=LK.t+(hopeless?30:12);chatT=LK.t+14;return}
@@ -3273,8 +3275,15 @@ function resetGame(){LK.over=false;LK.hour=16.4;LK.nSheep=LK.cut=LK.big=0;LK.got
   A.allSheep.forEach((q,i)=>{const h=LK.rest[i];q.taken=false;q.g.visible=true;q.sh.visible=true;q.x=h.x;q.z=h.z;q.tx=h.x;q.tz=h.z;q.yaw=h.yaw;q.state='graze';q.timer=Math.random()*5})}
 let hintT='';function hint(s){if(s!==hintT){hintT=s;$('lkHint').textContent=s}}
 function lurkKey(k,e){if([' ','arrowup','arrowdown'].includes(k)&&LK.mode!=='title'&&!LK.over)e.preventDefault();return true}
+/* full screen: the button hides itself where the browser won't allow it (iPhones, some embeds) */
+{const b=$('lkFull'),d=document,el=d.documentElement,cur=()=>d.fullscreenElement||d.webkitFullscreenElement,go=el.requestFullscreen||el.webkitRequestFullscreen;
+  b.hidden=!go||!(d.fullscreenEnabled||d.webkitFullscreenEnabled);
+  const flip=()=>{try{const p=cur()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):go.call(el);if(p&&p.catch)p.catch(()=>{b.hidden=true})}catch(e){b.hidden=true}};
+  b.onclick=()=>{b.blur();flip()};addEventListener('keydown',e=>{if(e.key.toLowerCase()==='f'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!b.hidden)flip()});
+  const sync=()=>{const on=!!cur();b.setAttribute('aria-label',on?'Leave full screen':'Full screen');b.title=on?'Leave full screen':'Full screen';b.classList.toggle('on',on)};d.addEventListener('fullscreenchange',sync);d.addEventListener('webkitfullscreenchange',sync);sync()}
 $('lkGo1').onclick=e=>{e.currentTarget.blur();begin()};
 function hud(force){if(LK.mode==='title'||(LK.over&&!force))return;const T=LK.t-LK.t0,all=A.allSheep.length;
+  const left=LK.over?0:Math.max(0,Math.ceil((20.1-LK.hour)*TUNE.day/3.7));$('lkTime').textContent=(left/60|0)+':'+String(left%60).padStart(2,'0');
   $('lkScore').textContent=`${LK.nSheep} of ${all} sheep`;$('lkMore').textContent=`${speciesN()} of ${Object.keys(SPECIES).length} introduced species`;
   if(force||tick%4===0)drawMini();
   hint(LK.t-newsT<3.2&&T>1?NEWS:T<7&&!LK.nSheep?(COARSE?'Left thumb to roll. Drag on the right to look.':'W A S D to roll. Drag to look.'):T<18&&!LK.nSheep?'Roll over them.':'')}
@@ -3312,7 +3321,7 @@ const passL=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:null},uC:{value:
       float a=uS*kk*smoothstep(0.,.25,e)*(.8+.2*sin(uT*.7)),c=cos(a),n=sin(a);d=mat2(c,-n,n,c)*d;d.x/=uA;uv=uC+d;}
     vec2 b=min(vUv,1.-vUv);uv=mix(vUv,uv,smoothstep(0.,.26,b.x)*smoothstep(0.,.26,b.y));gl_FragColor=texture2D(tDiffuse,clamp(uv,.001,.999));}`});
 /* the 3D bend, and how high it has pushed the ground up at a spot (so the camera stays above it) */
-function bendStep(dt,t){const F=LK.fin,want=F?(F.t<8.2?TUNE.bendUp:TUNE.bend[0]):LK.mode==='title'?TUNE.bend[0]:lerp(TUNE.bend[0],TUNE.bend[1],bulk());S.bend=S.bend==null?want:lerp(S.bend,want,Math.min(1,dt*1.5));const a=S.bend<.004?0:S.bend;
+function bendStep(dt,t){const F=LK.fin,want=F?(F.p<8.2?TUNE.bendUp:TUNE.bend[0]):LK.mode==='title'?TUNE.bend[0]:lerp(TUNE.bend[0],TUNE.bend[1],bulk());S.bend=S.bend==null?want:lerp(S.bend,want,Math.min(1,dt*1.5));const a=S.bend<.004?0:S.bend;
   U.uWC.value.copy(S.g.position);U.uWP.value.set(TUNE.R+1+LK.big*.95,a?lerp(7,42,a):0,1.1*a*a,6.5*a);U.uWT.value=t}
 function heaveAt(d){const w=U.uWP.value,e=(d-w.x)/w.y;return e<=0||e>=1?0:w.w*1.85*(1-e)*(1-e)*smooth(0,.3,e)}
 function camFloor(x,z){let h=-1e9;for(const[a,b]of[[0,0],[7,0],[-7,0],[0,7],[0,-7]])h=Math.max(h,A.height(x+a,z+b)+heaveAt(Math.hypot(x+a-S.x,A.height(x+a,z+b)-S.y,z+b-S.z)));return h}
@@ -3335,7 +3344,7 @@ function lurkFrame(fixed){const raw=fixed||clock.getDelta(),dt=Math.min(raw,.05)
   if(moving||LK.mode==='sphere'){const f=(S.faced?.6:1)*(keys.has('shift')?TUNE.sprint:1),vx=moving?(-Math.sin(P.yaw)*mz+Math.cos(P.yaw)*mx)*TUNE.speed*f:0,vz=moving?(-Math.cos(P.yaw)*mz-Math.sin(P.yaw)*mx)*TUNE.speed*f:0,k=Math.min(1,dt*(moving?2.2:3));S.vx+=(vx-S.vx)*k;S.vz+=(vz-S.vz)*k;if(!LK.over&&(S.hop||0)<3)runOver()}
   sphereStep(dt,t,moving);horseStep(dt,t);finaleStep(dt,t);stuckStep(dt,t);flungStep(dt);flyStep(dt,t);fenceIn();bendStep(dt,t);chatter();
   /* camera */
-  const port=camera.aspect<.9,fov=62,ti=LK.mode==='title',li=S.lift||0,D=(ti?(port?25:17):port?31:20)+li*(port?1.1:.95),ty=S.y+li*.62+(S.hop||0)*.45+(ti?(port?-7:-1.5):port?3:3.4),cp=Math.cos(P.pitch),dx=-Math.sin(P.yaw)*cp,dy=Math.sin(P.pitch),dz=-Math.cos(P.yaw)*cp;
+  const port=camera.aspect<.9,fov=62,ti=LK.mode==='title',li=S.lift||0,D=(ti?(port?25:17):port?31:20)+li*(port?.7:.5),ty=S.y+li+(S.hop||0)*.45+(ti?(port?-7:-1.5):port?3:3.4),cp=Math.cos(P.pitch),dx=-Math.sin(P.yaw)*cp,dy=Math.sin(P.pitch),dz=-Math.cos(P.yaw)*cp;
   camAt.set(S.x-dx*D,ty-dy*D,S.z-dz*D);camAt.y=Math.max(camAt.y,camFloor(camAt.x,camAt.z)+1.4);camTo.set(S.x,ty,S.z);
   if(!camInit){camera.position.copy(camAt);camInit=true}else camera.position.lerp(camAt,Math.min(1,dt*12));camera.lookAt(camTo);
   if(Math.abs(camera.fov-fov)>.01){camera.fov=fov;camera.updateProjectionMatrix()}
