@@ -1,0 +1,33 @@
+<style>
+/* new game UI: old Golden Summers panels are kept in the page (the engine expects them) but never shown */
+#hud,#compass,#tools,#ctl,#intro,#birdPtr,#arrive,#card,#talk,#travel,#sheepCard,#storyForm,#jsonPanel,#mapPanel,#gallery,#galView,#veil,#cheer,#padDot,#bongVig,#deathFade,#toast{display:none!important}
+#lk{position:fixed;inset:0;pointer-events:none;z-index:50;font-family:var(--f-ui);--t:max(12px,env(safe-area-inset-top,0px));--b:max(14px,env(safe-area-inset-bottom,0px))}
+#lk button{pointer-events:auto;touch-action:manipulation}
+#lkTop{position:absolute;left:14px;top:var(--t);color:#fff7e4;text-shadow:0 1px 3px rgba(30,18,8,.9),0 0 12px rgba(30,18,8,.6)}
+#lkTop b{display:block;font:400 24px/1.05 var(--f-display)}
+#lkTop #lkScore{display:block;font:400 25px/1.1 var(--f-display)}#lkTop span{font-size:14px;font-variant-numeric:tabular-nums}
+#lkMore{display:block}
+#lkHint{position:absolute;left:50%;bottom:calc(var(--b) + 34px);transform:translateX(-50%);width:min(86vw,560px);text-align:center;font:400 20px/1.25 var(--f-display);color:#fff7e4;text-shadow:0 1px 3px rgba(30,18,8,.95),0 0 14px rgba(30,18,8,.8)}
+#lkMap{position:absolute;right:12px;top:var(--t);width:clamp(140px,40vw,210px);aspect-ratio:1;border-radius:50%;overflow:hidden}
+#lkMapC{width:100%;height:100%;display:block}
+#lkSay{position:absolute;left:0;top:0;width:max-content;max-width:88vw;text-align:center;font:italic 400 clamp(25px,6.5vw,36px)/1.1 var(--f-display);color:#fff7e4;text-shadow:0 2px 3px rgba(30,18,8,.95),0 0 14px rgba(30,18,8,.85)}
+#lkPerf{position:absolute;left:14px;top:calc(var(--t) + 70px);width:250px;padding:12px;pointer-events:auto}#lkPerf p{margin:0 0 8px;font:500 15px var(--f-ui);font-variant-numeric:tabular-nums}#lkPerfR{display:grid;gap:6px}#lkPerfR button{min-height:40px;font-size:14px;text-align:left}
+#lkCard{position:absolute;left:50%;bottom:calc(var(--b) + 6px);transform:translateX(-50%);width:min(520px,calc(100vw - 28px));box-sizing:border-box;padding:18px 20px 20px;pointer-events:auto}
+#lkCard h1{margin:0;font:400 38px/1 var(--f-display)}
+#lkCard p{margin:10px 0 0;font:400 18px/1.35 var(--f-display)}
+#lkCard .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#lkCard .row button{flex:1 1 150px;min-height:50px;font-size:16px}
+#lkLoad{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:var(--cream);color:var(--umber);font:italic 400 26px/1.2 var(--f-display);text-align:center;transition:opacity .8s}
+@media (max-width:640px){#lkTop b{font-size:21px;max-width:44vw}#lkHint{font-size:18px}}
+@media (max-height:520px){#lkHint{bottom:var(--b);width:44vw}#lkCard h1{font-size:28px}#lkCard p{font-size:16px;margin-top:6px}}
+</style>
+<div id="lkLoad">Planting the paddock</div>
+<div id="lk">
+  <div id="lkTop" hidden><span id="lkScore"></span><span id="lkMore"></span></div>
+  <div id="lkHint" aria-live="polite"></div>
+  <div id="lkMap" hidden><canvas id="lkMapC" role="img" aria-label="Map: sheep are white, foxes orange, cows red, horses brown"></canvas></div>
+  <div id="lkSay" hidden></div>
+  <div id="lkPerf" class="panel" hidden><p id="lkFps">Measuring</p><div id="lkPerfR"></div></div>
+  <section id="lkCard" class="panel" hidden><h1 id="lkH"></h1><p id="lkP"></p><p id="lkP2"></p>
+    <div class="row"><button type="button" class="primary" id="lkGo1">Play as the sphere</button></div></section>
+</div>
