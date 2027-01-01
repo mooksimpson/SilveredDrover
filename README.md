@@ -1,8 +1,8 @@
-# Silvered Drover
+# Silver Drover
 
 A browser game by Mook Simpson. You are a giant mirror ball loose in an Australian paddock, rolling up everything that got introduced: sheep, horses, cows, foxes, crops and weeds. At nightfall it rises, shakes the lot off and asks if you want to go again.
 
-Play it at https://silvereddrover.vercel.app
+Play it at https://silverdrover.vercel.app
 
 ## How it's put together
 
