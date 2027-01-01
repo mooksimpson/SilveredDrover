@@ -86,6 +86,9 @@ t=t.replace('${GLSL_NOISE}','${GLSL_NOISE}${GLSL_ROLL}').replace('base*=.9+.18*n
     vec3 rl=rollAt(vW.xz);if(rl.x>.01){float st=vnoise(vW.xz*.75)*.6+vnoise(vW.xz*2.3)*.4,e=rl.x*(1.-rl.x)*4.;
       base=mix(base,base*mix(vec3(.68,.58,.50),vec3(1.02,.96,.84),smoothstep(.3,.7,st)),rl.x*.85);base=mix(base,base*vec3(.70,.60,.52),e*.5);}""")
 h=h[:i0]+t+h[i1:]
+# near grass: not in the mirror or the shadow map. And no second opinion about speed from the old game
+sub("m.frustumCulled=false;A.group.add(m);MEADOW.mesh=m;","m.frustumCulled=false;m.layers.set(4);A.group.add(m);MEADOW.mesh=m;")
+h=re.sub(r"if\(!LITE&&window\.TV\)TV\.watchSpeed\(.*?\}\);\n","",h,count=1)
 i=h.index('updatePaint();\nenterArea(AREAS[0]);');h=h[:i]+open('lurk.js',encoding='utf8').read()+'</body></html>\n'
 os.makedirs(OUT,exist_ok=True);open(OUT+'index.html','w',encoding='utf8').write(h)
 for f in re.findall(r'src="((?:lib|models)/[^"]+)"',h)+['audio/magpie.mp3','audio/sheep.mp3','audio/kookaburra.mp3','audio/quiet-bush.mp3','audio/whipbird.mp3','audio/music-golden-summer.mp3']:

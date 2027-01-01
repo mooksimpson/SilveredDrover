@@ -3,7 +3,7 @@
 #hud,#compass,#tools,#ctl,#intro,#birdPtr,#arrive,#card,#talk,#travel,#sheepCard,#storyForm,#jsonPanel,#mapPanel,#gallery,#galView,#veil,#cheer,#padDot,#bongVig,#deathFade,#toast{display:none!important}
 #lk{position:fixed;inset:0;pointer-events:none;z-index:50;font-family:var(--f-ui);--t:max(12px,env(safe-area-inset-top,0px));--b:max(14px,env(safe-area-inset-bottom,0px))}
 /* everything on screen is white type with a shadow under it: no boxes */
-#lk{color:#fff;--sh:0 1px 2px rgba(24,14,6,.95),0 2px 7px rgba(24,14,6,.75),0 0 22px rgba(24,14,6,.55);text-shadow:var(--sh)}
+#lk{color:#fff;--sh:0 1px 2px rgba(24,14,6,.95),0 2px 7px rgba(24,14,6,.75),0 0 14px rgba(24,14,6,.5);text-shadow:var(--sh)}
 #lk button{pointer-events:auto;touch-action:manipulation;background:none;border:0;border-radius:4px;box-shadow:none;color:#fff;text-shadow:var(--sh);padding:8px 2px;min-height:44px;cursor:pointer}
 #lk button:hover{color:#ffd77c}#lk button:focus-visible{outline:2px solid #ffd77c;outline-offset:4px}
 #lkTop{position:absolute;left:14px;top:var(--t);color:#fff;text-shadow:var(--sh)}
@@ -14,7 +14,7 @@
 #lkHint{position:absolute;left:50%;bottom:calc(var(--b) + 34px);transform:translateX(-50%);width:min(86vw,560px);text-align:center;font:400 20px/1.25 var(--f-display);color:#fff;text-shadow:var(--sh)}
 #lkMap{position:absolute;right:12px;top:var(--t);width:clamp(140px,40vw,210px);aspect-ratio:1;border-radius:50%;overflow:hidden}
 #lkMapC{width:100%;height:100%;display:block}
-#lkSay{position:absolute;left:0;top:0;width:max-content;max-width:88vw;text-align:center;font:italic 400 clamp(25px,6.5vw,36px)/1.1 var(--f-display);color:#fff;text-shadow:var(--sh)}
+#lkSay{will-change:transform;position:absolute;left:0;top:0;width:max-content;max-width:88vw;text-align:center;font:italic 400 clamp(25px,6.5vw,36px)/1.1 var(--f-display);color:#fff;text-shadow:var(--sh)}
 #lkPerf{position:absolute;left:14px;top:calc(var(--t) + 114px);width:250px;padding:12px;pointer-events:auto}#lkPerf p{margin:0 0 8px;font:500 15px var(--f-ui);font-variant-numeric:tabular-nums}#lkPerfR{display:grid;gap:6px}#lkPerfR button{min-height:40px;font-size:14px;text-align:left}
 #lkCard{position:absolute;left:50%;bottom:calc(var(--b) + 22px);transform:translateX(-50%);width:min(640px,calc(100vw - 32px));text-align:center;pointer-events:auto}
 #lkCard h1{margin:0;text-wrap:balance;font:400 clamp(40px,6vw,62px)/1 var(--f-display)}
@@ -25,13 +25,11 @@
 #lk #lkAgain{position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(var(--b) + 56px)}
 #lkCtl{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:var(--b);font:400 16px/1.2 var(--f-display)}
 #lkCtl div{display:flex;align-items:center;gap:12px;margin-top:8px}#lkCtl span{display:flex;gap:4px}
-#lkCtl .k{min-width:25px;height:25px;box-sizing:border-box;border:1.5px solid #fff;border-radius:4px;font:600 13px/22px var(--f-ui);text-align:center;box-shadow:0 1px 4px rgba(24,14,6,.6);transition:background .08s,color .08s,border-color .08s}
+#lkCtl .k{min-width:25px;padding:0 5px;height:25px;box-sizing:border-box;border:1.5px solid #fff;border-radius:4px;font:600 13px/22px var(--f-ui);text-align:center;box-shadow:0 1px 4px rgba(24,14,6,.6);transition:background .08s,color .08s,border-color .08s}
 #lkCtl .k.on{background:#ffd06a;border-color:#ffd06a;color:#2a1d12;text-shadow:none}
 #lkGot{position:absolute;left:50%;bottom:calc(var(--b) + 8px);width:240px;margin-left:-120px;text-align:center}
-#lkGot img{display:block;width:clamp(92px,15vh,136px);aspect-ratio:1;margin:0 auto -4px;filter:drop-shadow(0 2px 3px rgba(24,14,6,.75)) drop-shadow(0 0 10px rgba(24,14,6,.45))}
 #lkGot b{font:400 27px/1.1 var(--f-display)}#lkGot i{font:400 24px/1.1 var(--f-display);font-style:normal;margin-left:6px;font-variant-numeric:tabular-nums}
 #lkGot.pop{animation:lkPop .34s cubic-bezier(.2,1.5,.4,1)}@keyframes lkPop{from{transform:translateY(22px) scale(.6);opacity:0}}
-@media (min-width:760px){#lkGot{left:auto;right:64px;margin:0;bottom:calc(var(--b) + 2px)}}
 @media (prefers-reduced-motion:reduce){#lkGot.pop{animation:none}}
 #lkLoad{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:var(--cream);color:var(--umber);font:italic 400 26px/1.2 var(--f-display);text-align:center;transition:opacity .8s}
 @media (max-width:640px){#lk:has(#lkCard:not([hidden])) #lkFull{bottom:auto;top:var(--t)}#lkTop b{font-size:21px;max-width:44vw}#lkHint{font-size:18px}}
@@ -45,8 +43,8 @@
   <div id="lkSay" hidden></div>
   <button id="lkFull" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="i" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
   <div id="lkPerf" hidden><p id="lkFps">Measuring</p><div id="lkPerfR"></div></div>
-  <div id="lkGot" hidden aria-live="polite"><img id="lkGotI" alt=""><b id="lkGotT"></b><i id="lkGotN"></i></div>
-  <div id="lkCtl" hidden aria-label="Keys"><div><span><b class="k" data-k="w">W</b><b class="k" data-k="a">A</b><b class="k" data-k="s">S</b><b class="k" data-k="d">D</b></span>Roll</div><div><span><b class="k" data-k="arrowup">↑</b><b class="k" data-k="arrowdown">↓</b><b class="k" data-k="arrowleft">←</b><b class="k" data-k="arrowright">→</b></span>Roll and turn (or drag to look)</div></div>
+  <div id="lkGot" hidden aria-live="polite"><b id="lkGotT"></b><i id="lkGotN"></i></div>
+  <div id="lkCtl" hidden aria-label="Keys"><div><span><b class="k" data-k="w">W</b><b class="k" data-k="a">A</b><b class="k" data-k="s">S</b><b class="k" data-k="d">D</b></span>Roll</div><div><span><b class="k" data-k="arrowup">↑</b><b class="k" data-k="arrowdown">↓</b><b class="k" data-k="arrowleft">←</b><b class="k" data-k="arrowright">→</b></span>Roll and turn (or drag to look)</div><div><span><b class="k" data-k="shift">Shift</b></span>Faster</div><div><span><b class="k" data-k=" ">Space</b></span>Jump</div></div>
   <button id="lkAgain" type="button" hidden>Start again</button>
   <section id="lkCard" hidden><h1 id="lkH"></h1><p id="lkP"></p><p id="lkP2"></p>
     <div class="row"><button type="button" class="primary" id="lkGo1">Start rolling</button><button type="button" id="lkGo2" hidden>No thanks</button></div></section>
