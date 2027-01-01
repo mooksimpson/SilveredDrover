@@ -197,10 +197,16 @@ function tidySheep(){const seen=new Set();for(const q of A.allSheep)q.g.traverse
     const by=new Map(),ix=g.index&&g.index.array;for(const k of g.groups){const L=by.get(k.materialIndex)||[];for(let i=k.start;i<k.start+k.count;i++)L.push(ix?ix[i]:i);by.set(k.materialIndex,L)}
     const all=[];g.clearGroups();for(const[m,L]of by){g.addGroup(all.length,L.length,m);for(const i of L)all.push(i)}g.setIndex(all)})}
 /* the ground in squares, so the parts you can't see aren't drawn */
-function tileGround(){const T=A.terrain,g=T.geometry,ix=g.index.array,n=Math.round(Math.sqrt(ix.length/6)),K=10,p=g.attributes.position,w=Math.ceil(n/K);if(n*n*6!==ix.length)return;
+function tileGround(){const T=A.terrain,g=T.geometry,ix=g.index.array,n=Math.round(Math.sqrt(ix.length/6)),K=10,coarse=[],p=g.attributes.position,w=Math.ceil(n/K);if(n*n*6!==ix.length)return;
   for(let a=0;a<K;a++)for(let b=0;b<K;b++){const L=[],bx=new THREE.Box3(),v=new THREE.Vector3();for(let j=a*w;j<Math.min(n,a*w+w);j++)for(let i=b*w;i<Math.min(n,b*w+w);i++){const o=(j*n+i)*6;for(let k=0;k<6;k++){L.push(ix[o+k]);bx.expandByPoint(v.fromBufferAttribute(p,ix[o+k]))}}
-    if(!L.length)continue;const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(new THREE.BufferAttribute(new Uint32Array(L),1));q.boundingSphere=bx.getBoundingSphere(new THREE.Sphere());q.boundingSphere.radius+=10;const m=new THREE.Mesh(q,T.material);m.position.copy(T.position);m.quaternion.copy(T.quaternion);m.scale.copy(T.scale);T.parent.add(m)}
-  T.visible=false}
+    if(!L.length)continue;const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(new THREE.BufferAttribute(new Uint32Array(L),1));q.boundingSphere=bx.getBoundingSphere(new THREE.Sphere());q.boundingSphere.radius+=10;const m=new THREE.Mesh(q,T.material);m.position.copy(T.position);m.quaternion.copy(T.quaternion);m.scale.copy(T.scale);m.layers.set(3);T.parent.add(m);
+    /* the same square with a quarter of the triangles, for when it's a long way off */
+    const c=[],V=n+1;for(let j=a*w;j<Math.min(n,a*w+w);j+=2)for(let i=b*w;i<Math.min(n,b*w+w);i+=2){const i2=Math.min(n,i+2),j2=Math.min(n,j+2),A0=i+V*j,B0=i+V*j2,C0=i2+V*j2,D0=i2+V*j;c.push(A0,B0,D0,B0,C0,D0)}for(const k of c)coarse.push(k);
+    const f=new THREE.BufferGeometry();for(const k in g.attributes)f.setAttribute(k,g.attributes[k]);f.setIndex(new THREE.BufferAttribute(new Uint32Array(c),1));f.boundingSphere=q.boundingSphere;const o=q.boundingSphere.center;TILES.push({m,G:[q,f],x:o.x,z:o.z,R:q.boundingSphere.radius*.7,near:70})}
+  /* for the shadow map only: a plain, slightly sunken copy, with no colours to work out */
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',p);sg.setIndex(new THREE.BufferAttribute(new Uint32Array(coarse),1));
+  const sm=new THREE.Mesh(sg,new THREE.ShaderMaterial({uniforms:{uWC:U.uWC,uWP:U.uWP,uWT:U.uWT},vertexShader:GLSL_WARP+'void main(){vec3 w=(modelMatrix*vec4(position,1.)).xyz;w.y-=.3;gl_Position=projectionMatrix*viewMatrix*vec4(warpW(w),1.);}',fragmentShader:'void main(){gl_FragColor=vec4(1.);}'}));
+  sm.position.copy(T.position);sm.quaternion.copy(T.quaternion);sm.scale.copy(T.scale);sm.frustumCulled=false;sm.layers.set(5);T.parent.add(sm);sunCam.layers.enable(5);T.visible=false}
 function cullSheep(){const done=new Set();for(const q of A.allSheep)q.g.traverse(o=>{if(!o.isSkinnedMesh)return;const g=o.geometry;if(!done.has(g)){done.add(g);g.computeBoundingSphere();g.boundingSphere.radius*=2}o.frustumCulled=true})}
 /* ---------- introduced species ---------- */
 /* first time you pick one up, the game tells you what it is */
@@ -273,7 +279,7 @@ function tiled(near,far,n,at,p,d,mat,layer){const das=[];for(let a=0;a<n;){const
     const mk=q=>{const g=new THREE.InstancedBufferGeometry();for(const[w,v]of q.at)g.setAttribute(w,v);if(q.ix)g.setIndex(q.ix);g.setAttribute('iPos',ip);g.setAttribute('iD',da);g.instanceCount=b-a;g.boundingSphere=new THREE.Sphere(new THREE.Vector3(x,y+1,z),R+9);return g};
     const G=[mk(near),mk(far)],m=new THREE.Mesh(G[0],mat);m.layers.set(layer);A.group.add(m);TILES.push({m,G,x,z,R});a=b}
   return{array:d,set needsUpdate(v){for(const q of das)q.needsUpdate=true}}}
-function tileStep(){const c=camera.position;for(const t of TILES){const g=t.G[Math.hypot(t.x-c.x,t.z-c.z)-t.R<30?0:1];if(t.m.geometry!==g)t.m.geometry=g}}
+function tileStep(){const c=camera.position;for(const t of TILES){const g=t.G[Math.hypot(t.x-c.x,t.z-c.z)-t.R<(t.near||30)?0:1];if(t.m.geometry!==g)t.m.geometry=g}}
 function crop(kind,spots,o){if(!spots.length)return;o=o||{};const r=mulberry32(kind.length*977+7),geo=mergeGeos(PLANT[kind](r)),lo=kind==='picket'||kind==='box'&&0?geo:thin(geo,kind==='capeweed'?2:3,kind==='capeweed'?1.5:1.8);geo.computeBoundingBox();const H=geo.boundingBox.max.y;
   const L=spots.map(([u,v,yaw,s])=>{const[x,z]=uvAt(u,v);return{x,y:(A.meshH?Math.min(A.height(x,z),A.meshH(x,z)):A.height(x,z))-.04,z,on:1,yaw:yaw==null?r()*TAU:yaw+Math.PI/2-VW.yaw*0,s:(s||1)*(o.even?1:.82+r()*.36)}}).sort((a,b)=>cellOf(a.x,a.z)-cellOf(b.x,b.z));
   const p=new Float32Array(L.length*3),d=new Float32Array(L.length*3);L.forEach((c,i)=>{p.set([c.x,c.y,c.z],i*3);d.set([c.yaw,c.s,1],i*3)});
@@ -488,7 +494,7 @@ function speedStep(raw){fps+=(1/Math.max(raw,.004)-fps)*.04;timedRead();if(tick%
   addEventListener('keydown',e=>{if(e.key.toLowerCase()==='p'&&!e.repeat&&!e.ctrlKey&&!e.metaKey)box.hidden=!box.hidden});}
 
 /* ---------- the ground: grass lies down where it has rolled, blows back from it as it comes, and bits fly up ---------- */
-const TR={n:512,size:430,d:null,tex:null,x0:0,z0:0,dirty:false,dk:0,lx:0,lz:0},BITS={maize:'#cfd27a',thistle:'#c48ac8',burr:'#c9a94a',capeweed:'#ffdf4a',rose:'#d86a78',hollyhock:'#e88aa4',foxglove:'#c98acb',agapanthus:'#8fa2ec',lavender:'#a892dc',curse:'#8f4fc4',box:'#5d7d48',picket:'#f4eede'};
+const TR={n:320,size:430,d:null,tex:null,x0:0,z0:0,dirty:false,dk:0,lx:0,lz:0},BITS={maize:'#cfd27a',thistle:'#c48ac8',burr:'#c9a94a',capeweed:'#ffdf4a',rose:'#d86a78',hollyhock:'#e88aa4',foxglove:'#c98acb',agapanthus:'#8fa2ec',lavender:'#a892dc',curse:'#8f4fc4',box:'#5d7d48',picket:'#f4eede'};
 function makeTrail(){TR.d=new Uint8Array(TR.n*TR.n*4);for(let i=0;i<TR.d.length;i+=4){TR.d[i+1]=TR.d[i+2]=128;TR.d[i+3]=255}TR.tex=new THREE.DataTexture(TR.d,TR.n,TR.n,THREE.RGBAFormat);TR.tex.minFilter=TR.tex.magFilter=THREE.LinearFilter;TR.tex.generateMipmaps=false;TR.tex.needsUpdate=true;
   TR.x0=VW.cx-TR.size/2;TR.z0=VW.cz-TR.size/2;U.uTrail.value=TR.tex;U.uTrB.value.set(TR.x0,TR.z0,TR.size,0)}
 function stamp(x,z,R,dx,dz,a,burst){const k=TR.n/TR.size,cx=(x-TR.x0)*k-.5,cz=(z-TR.z0)*k-.5,r=R*k,d=TR.d;for(let j=Math.max(0,Math.floor(cz-r));j<=Math.min(TR.n-1,cz+r+1);j++)for(let i=Math.max(0,Math.floor(cx-r));i<=Math.min(TR.n-1,cx+r+1);i++){

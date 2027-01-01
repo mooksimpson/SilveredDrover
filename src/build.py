@@ -110,6 +110,9 @@ h=re.sub(r"if\(!LITE&&window\.TV\)TV\.watchSpeed\(.*?\}\);\n","",h,count=1)
 sub("for(int j=0;j<=3;j++){for(int i=0;i<=3;i++){vec2 o=vec2(float(i),float(j))*px;","for(int j=0;j<=2;j++){for(int i=0;i<=2;i++){vec2 o=vec2(float(i),float(j))*px*1.5;")
 sub("m0/=16.;m1/=16.;m2/=16.;m3/=16.;","m0/=9.;m1/=9.;m2/=9.;m3/=9.;")
 sub("abs(s0/16.-m0*m0),v1=abs(s1/16.-m1*m1),v2=abs(s2/16.-m2*m2),v3=abs(s3/16.-m3*m3)","abs(s0/9.-m0*m0),v1=abs(s1/9.-m1*m1),v2=abs(s2/9.-m2*m2),v3=abs(s3/9.-m3*m3)")
+# shadow map: nothing in it needs to look up shadows, and it can be a bit smaller
+sub("renderer.setRenderTarget(shadowRT);renderer.clear();renderer.render(scene,sunCam);","U.uShadowOn.value=0;renderer.setRenderTarget(shadowRT);renderer.clear();renderer.render(scene,sunCam);")
+sub("const SHS=LITE?1024:2048,","const SHS=LITE?1024:1536,")
 i=h.index('updatePaint();\nenterArea(AREAS[0]);');h=h[:i]+open('lurk.js',encoding='utf8').read()+'</body></html>\n'
 os.makedirs(OUT,exist_ok=True);open(OUT+'index.html','w',encoding='utf8').write(h)
 for f in re.findall(r'src="((?:lib|models)/[^"]+)"',h)+['audio/magpie.mp3','audio/sheep.mp3','audio/kookaburra.mp3','audio/quiet-bush.mp3','audio/whipbird.mp3','audio/music-golden-summer.mp3']:
