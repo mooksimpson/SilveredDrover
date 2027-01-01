@@ -77,7 +77,22 @@ WIND="""vec2 windAt(vec2 p,float tm){vec2 d=p-uPush.xy;float r=length(d)+.01,w=u
 """
 sub("const GLSL_NOISE=`","const GLSL_ROLL=`"+ROLL+"`,GLSL_WIND=`"+WIND+"`;\nconst GLSL_NOISE=`")
 sub("const MEADOW_VERT=`${GLSL_WARP}","const MEADOW_VERT=`${GLSL_WARP}${GLSL_ROLL}${GLSL_WIND}")
-sub("vec3 w=warpW(iPos+p);vW=w;","vec3 rl=rollAt(iPos.xz);vec2 wd=windAt(iPos.xz,uTime);p.y*=1.-.84*rl.x;p.y*=1.-.4*min(1.,length(wd));p.xz+=(rl.yz*rl.x*.95+wd*1.05)*k*iSc*fade;vec3 w=warpW(iPos+p);vW=w;")
+sub("vec3 w=warpW(iPos+p);vW=w;","""vec3 rl=rollAt(iPos.xz);vec2 dv=iPos.xz-uPush.xy;float r=length(dv)+.01,sp=uPush.z;vec2 ou=dv/r;
+    float dn=uPush.w*(.62+.38*min(1.,sp))*(1.-smoothstep(4.2+1.2*sp,8.+6.*sp,r+1.2*sin(iSeed*40.)));                         /* pressed flat underneath and around it */
+    float rp=uPush.w*sp*.42*(.5+.5*sin(r*1.05-uTime*9.+iSeed*1.5))*smoothstep(4.,8.,r)*(1.-smoothstep(13.,24.,r));       /* gusts running outward */
+    float s0=r-uShk.z;float f=clamp(max(rl.x*.94,dn)+rp+uShk.w*.8*exp(-s0*s0*.09),0.,.96);vec2 dr=ou*(dn+rp+.25)+rl.yz*rl.x*1.1;dr/=length(dr)+.001;
+    float an=(iSeed-.5)*.9+sin(uTime*13.+iSeed*50.)*.10*dn;dr=mat2(cos(an),-sin(an),sin(an),cos(an))*dr;
+    p.xz=mix(p.xz,p.xz*.55+dr*position.y*iSc*fade*1.75,f);p.y*=1.-.84*f;vF=f;vec3 w=warpW(iPos+p);vW=w;""")
+sub("varying float vSeed;\n  void main(){float d=distance(iPos,uCam);","varying float vSeed;varying float vF;\n  void main(){float d=distance(iPos,uCam);")
+sub("varying float vSeed;${GLSL_NOISE}${GLSL_SHADOW}\n  void main(){if(vW.y<uClipY)discard;","varying float vSeed;varying float vF;${GLSL_NOISE}${GLSL_SHADOW}\n  void main(){if(vW.y<uClipY)discard;")
+# standing grass is deeper with pale tips, so you can see where it's been laid down and turned silver
+sub("vec3 col=mix(base*.86,tip*1.12,smoothstep(.05,1.,vH))*(.94+.12*vSeed);","vec3 deep=mix(vec3(.40,.34,.14),vec3(.52,.40,.15),vSeed),col=mix(deep*.8,mix(deep,vec3(.90,.76,.40),.62),smoothstep(.15,1.,vH));col=mix(col,mix(vec3(.97,.86,.58),vec3(1.06,1.,.82),vSeed)*(.74+.34*vH),vF*.92);")
+# chunkier blades, fewer of them, in a patch that follows the sphere
+sub("const B=11,SEG=4,","const B=8,SEG=2,");sub("lean=.12+r()*.5,hj=.55+r()*.55,w=.026+r()*.024","lean=.14+r()*.4,hj=.8+r()*.6,w=.085+r()*.075")
+i0=h.index('function meadowFor(A)');i1=h.index('function setGrass(lv)');h=h[:i0]+h[i0:i1].replace('.95','.72')+h[i1:]
+sub("const ratio=keep/((.55+.45*patch)*.8);","const drift=Math.max(0,Math.min(1,(fbm(x*.032+7,z*.032-3,3)+.10)*3.2+.42)),ratio=drift<.06?9:keep/(.25+.75*drift);")
+sub("(.55+rr()*.7)*(1+.5*patch)*.8","(.62+rr()*.5)*(.55+.6*drift)")
+sub("const GRASS_LV=[['Full',52,1],['Medium',40,.6],['Light',28,.35],['Off',0,0]];","const GRASS_LV=[['Thick',46,1],['Medium',38,.8],['Light',28,.55],['Off',0,0]];")
 i0=h.index('const BB_VERT=`${GLSL_WARP}');h=h.replace('const BB_VERT=`${GLSL_WARP}','const BB_VERT=`${GLSL_WARP}${GLSL_ROLL}${GLSL_WIND}',1)
 sub("wp+=warpW(offset)-offset;","if(scale<2.6){vec3 rl=rollAt(offset.xz);wp.y-=position.y*scale*.78*rl.x;wp.xz+=(rl.yz*rl.x*.8+windAt(offset.xz,uTime)*.7)*position.y*position.y*scale*.6;}wp+=warpW(offset)-offset;")
 i0=h.index('const TERRAIN_FRAG');i1=h.index('const MEADOW_VERT');t=h[i0:i1]
@@ -86,7 +101,7 @@ t=t.replace('${GLSL_NOISE}','${GLSL_NOISE}${GLSL_ROLL}').replace('base*=.9+.18*n
     vec3 rl=rollAt(vW.xz);if(rl.x>.01){float st=vnoise(vW.xz*.75)*.6+vnoise(vW.xz*2.3)*.4,e=rl.x*(1.-rl.x)*4.;
       base=mix(base,base*mix(vec3(.68,.58,.50),vec3(1.02,.96,.84),smoothstep(.3,.7,st)),rl.x*.85);base=mix(base,base*vec3(.70,.60,.52),e*.5);}
     {float gr=distance(vW.xz,uPush.xy),gw=uPush.z*smoothstep(3.,6.,gr)*(1.-smoothstep(9.,21.,gr)),gs=gr-uShk.z;   /* gusts running out over the grass */
-      if(gw>.01)base*=1.+gw*.24*smoothstep(-.2,.9,sin(gr*.95-uTime*8.5+vnoise(vW.xz*.3)*5.))*(.5+.5*vnoise(vW.xz*.8));base*=1.+uShk.w*.32*exp(-gs*gs*.14);}""")
+      if(gw>.01)base*=1.+gw*.13*smoothstep(-.2,.9,sin(gr*.95-uTime*8.5+vnoise(vW.xz*.3)*5.))*(.5+.5*vnoise(vW.xz*.8));base*=1.+uShk.w*.18*exp(-gs*gs*.14);}""")
 h=h[:i0]+t+h[i1:]
 # near grass: not in the mirror or the shadow map. And no second opinion about speed from the old game
 sub("m.frustumCulled=false;A.group.add(m);MEADOW.mesh=m;","m.frustumCulled=false;m.layers.set(4);A.group.add(m);MEADOW.mesh=m;")

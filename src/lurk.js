@@ -297,7 +297,7 @@ function makePlants(){LEAFMAT=new THREE.MeshLambertMaterial({vertexColors:true,s
   fill('rose',3,7,3,10.5,1.7);fill('lavender',8.6,12.4,3,10.5,.95);fill('foxglove',-7,-3,3,6.4,.95);fill('hollyhock',-12.4,-3,10,11.6,1);fill('curse',-12.4,-8.5,3,8.5,.9);fill('agapanthus',-12.4,-3,-6.5,-3,1.15);fill('rose',-12,-3,-10.5,-8.4,1.8);fill('foxglove',3,7,-10.5,-3,1.1);fill('hollyhock',8.6,12.4,-10.5,-8,1);fill('agapanthus',8.6,12.4,-6.6,-3,1.15);
   crop('picket',fence,{each:6,sway:0,even:1});crop('box',hedge,{each:7,sway:.01});const ev={rose:4,hollyhock:7,foxglove:10,agapanthus:6,lavender:9,curse:7};for(const k in beds)crop(k,beds[k],{each:ev[k]});
   const pg=palmGeo();for(const[u,v]of[[-10.5,0],[10.5,0]]){const[x,z]=uvAt(G.u+u,G.v+v),m=new THREE.Mesh(pg,LEAFMAT),o=new THREE.Group();o.add(m);o.position.set(x,A.height(x,z)-.1,z);o.rotation.y=u;o.scale.setScalar(1.25);A.group.add(o);LK.palms.push({g:o,x,z,x0:x,z0:z,y:o.position.y,ry:u,taken:false})}}
-function reapCrops(){for(const C of CROPS){if(Math.hypot(C.x-S.x,C.z-S.z)>C.R)continue;let hit=0;for(let i=0;i<C.L.length;i++){const c=C.L[i];if(!c.on)continue;const dx=c.x-S.x,dz=c.z-S.z;if(dx*dx+dz*dz<13.5){c.on=0;C.da.array[i*3+2]=0;hit++;if(hit<4&&Math.random()<.6)chaff(c.x,c.y+.6,c.z,1,BITS[C.kind]||'#9fb070');if(C.pend++%C.each===0){const o=new THREE.Mesh(C.prop,LEAFMAT);o.position.set(c.x,c.y,c.z);stick(C.kind,o,null);got(C.kind)}}}
+function reapCrops(){for(const C of CROPS){if(Math.hypot(C.x-S.x,C.z-S.z)>C.R)continue;let hit=0;for(let i=0;i<C.L.length;i++){const c=C.L[i];if(!c.on)continue;const dx=c.x-S.x,dz=c.z-S.z;if(dx*dx+dz*dz<13.5){c.on=0;C.da.array[i*3+2]=0;hit++;if(hit<4&&Math.random()<.3)chaff(c.x,c.y+.6,c.z,1,BITS[C.kind]||'#9fb070');if(C.pend++%C.each===0){const o=new THREE.Mesh(C.prop,LEAFMAT);o.position.set(c.x,c.y,c.z);stick(C.kind,o,null);got(C.kind)}}}
     if(hit){C.da.needsUpdate=true;if(LK.t>WH.snd){WH.snd=LK.t+.12;if(C.kind==='picket')noiseHit(1400,500,.09,.3,3);else noiseHit(4200,1700,.18,.09,.8)}}}
   for(const q of LK.palms)if(!q.taken&&Math.hypot(q.x-S.x,q.z-S.z)<TUNE.bump+.4){q.taken=true;stick('palm',q.g,q);got('palm');noiseHit(900,200,.4,.35,1)}}
 
@@ -463,15 +463,24 @@ function drawMini(){const c=$('lkMapC'),d=Math.min(2,devicePixelRatio||1),w=c.cl
 
 let slowN=0,fastN=0,fps=60,quality=0,tick=0,RQ=1,settle=3,ups=0;
 /* ---------- performance panel: press P ---------- */
-const SET={res:0,paint:1,mirror:2,shadow:1,grass:1},ROWS=[['res','Resolution',[[0,'Automatic'],[1.15,'High'],[.75,'Medium'],[.48,'Low']]],['mirror','Reflection',[[1,'Every frame'],[2,'Every 2nd frame'],[4,'Every 4th frame'],[0,'Frozen']]],['shadow','Shadows',[[1,'On'],[0,'Off']]],['grass','Grass near you',[[1,'Medium'],[2,'Light'],[3,'Off']]],['paint','Painting',[[1,'On'],[0,'Off']]]],PKEY='silver-drover-perf-2';
+const SET={res:0,bend:1,paint:1,mirror:2,shadow:1,grass:1},ROWS=[['res','Resolution',[[0,'Automatic'],[1.15,'High'],[.75,'Medium'],[.48,'Low']]],['mirror','Reflection',[[1,'Every frame'],[2,'Every 2nd frame'],[4,'Every 4th frame'],[0,'Frozen']]],['shadow','Shadows',[[1,'On'],[0,'Off']]],['bend','Distortion',[[1,'Normal'],[1.8,'Strong'],[.5,'Half'],[0,'Off']]],['grass','Grass',[[1,'Medium'],[0,'Thick'],[2,'Light'],[3,'Off']]],['paint','Painting',[[1,'On'],[0,'Off']]]],PKEY='silver-drover-perf-3';
 try{const v=JSON.parse(localStorage.getItem(PKEY));if(v)for(const[k,,o]of ROWS)if(o.some(q=>q[0]===v[k]))SET[k]=v[k]}catch(e){}
 /* the picture is painted at a set number of pixels whatever the screen, and stretched to fit: the brush strokes hide it */
 function applyRes(){const px=(SET.res||1.15*RQ*RQ)*1e6;renderer.setPixelRatio(Math.min(DPR,Math.sqrt(px/Math.max(1,innerWidth*innerHeight))));resize();brush()}
 function applySet(){shadowsOn=!!SET.shadow;if(!SET.shadow)U.uShadowOn.value=0;RQ=1;quality=0;ups=0;applyRes();setGrass(SET.grass)}
 addEventListener('resize',()=>{if(S)applyRes()});
+/* how long each part really takes on this computer. One part is timed at a time, at random, and averaged */
+const GT={ms:{},cpu:0,q:null,name:'',want:0,ok:false,chip:'',L:['shadows','mirror','scene','distortion','painting']};
+try{const gl=renderer.getContext(),d=gl.getExtension('WEBGL_debug_renderer_info');GT.gl=gl;GT.ext=gl.createQuery?gl.getExtension('EXT_disjoint_timer_query_webgl2'):null;let c=String(gl.getParameter(d?d.UNMASKED_RENDERER_WEBGL:gl.RENDERER));const m=c.match(/ANGLE \((.*)\)$/);if(m)c=m[1].split(/, /).slice(1,2)[0]||m[1];GT.chip=c.replace(/ANGLE Metal Renderer: /,'').replace(/ Direct3D.*| \(0x[0-9A-Fa-f]+\).*/,'').trim()}catch(e){}
+function timed(name,fn){const g=GT.gl,x=GT.ext;if(!x||GT.q||GT.L[GT.want]!==name||Math.random()<.5)return fn();const q=g.createQuery();g.beginQuery(x.TIME_ELAPSED_EXT,q);try{fn()}finally{g.endQuery(x.TIME_ELAPSED_EXT)}GT.q=q;GT.name=name;GT.want=(GT.want+1)%GT.L.length}
+function timedRead(){const g=GT.gl,x=GT.ext,q=GT.q;if(!q||!g.getQueryParameter(q,g.QUERY_RESULT_AVAILABLE))return;if(!g.getParameter(x.GPU_DISJOINT_EXT)){const v=g.getQueryParameter(q,g.QUERY_RESULT)/1e6,n=GT.name;if(v<400){GT.ms[n]=GT.ms[n]==null?v:GT.ms[n]+(v-GT.ms[n])*.12;if(v>0)GT.ok=true}}g.deleteQuery(q);GT.q=null}
+const gpuMs=()=>GT.L.reduce((n,k)=>n+(GT.ms[k]||0),0),heldBack=()=>GT.ok&&fps<50&&Math.max(gpuMs(),GT.cpu)<.55*1000/fps;
+function perfText(){const v=renderer.getDrawingBufferSize(new THREE.Vector2()),L=[Math.round(fps)+' frames a second at '+v.x+' × '+v.y+(quality?', saving step '+quality:'')];if(GT.chip)L.push('Graphics: '+GT.chip);
+  const n=q=>q<10?q.toFixed(1):Math.round(q);L.push('Each frame has '+n(1000/fps)+' ms. The game code uses '+n(GT.cpu)+(GT.ok?', drawing uses '+n(gpuMs())+':':' ms.'));if(GT.ok)L.push(GT.L.map(k=>k+' '+n(GT.ms[k]||0)).join(', '));
+  if(heldBack())L.push('The browser is holding the speed down, not the game. Check battery or energy saver.');return L.join('\n')}
 /* keep it smooth: resolution goes first, then grass and the mirror. Painting and shadows are left alone */
-function speedStep(raw){fps+=(1/Math.max(raw,.004)-fps)*.04;if(tick%20===0&&!$('lkPerf').hidden){const v=renderer.getDrawingBufferSize(new THREE.Vector2());$('lkFps').textContent=Math.round(fps)+' frames a second at '+v.x+' × '+v.y+(quality?', saving step '+quality:'')}
-  if((settle-=raw)>0)return;slowN=fps<38?slowN+raw:0;fastN=fps>56?fastN+raw:0;
+function speedStep(raw){fps+=(1/Math.max(raw,.004)-fps)*.04;timedRead();if(tick%20===0&&!$('lkPerf').hidden)put('lkFps',perfText());
+  if((settle-=raw)>0||heldBack())return;slowN=fps<38?slowN+raw:0;fastN=fps>56?fastN+raw:0;
   if(slowN>1.2){slowN=0;settle=1.6;if(!SET.res&&RQ>.64){RQ=Math.max(.62,RQ*.86);applyRes()}else if(fps<30&&quality<2){quality++;if(quality===1&&SET.grass<2)setGrass(2)}}
   if(fastN>7&&!SET.res&&RQ<1&&ups<3){fastN=0;ups++;settle=2;RQ=Math.min(1,RQ*1.1);applyRes()}}
 {const box=$('lkPerf'),rows=$('lkPerfR');for(const[k,name,opts]of ROWS){const b=document.createElement('button');b.type='button';const show=()=>{b.textContent=name+': '+(opts.find(o=>o[0]===SET[k])||opts[0])[1]};show();
@@ -484,31 +493,13 @@ function makeTrail(){TR.d=new Uint8Array(TR.n*TR.n*4);for(let i=0;i<TR.d.length;
   TR.x0=VW.cx-TR.size/2;TR.z0=VW.cz-TR.size/2;U.uTrail.value=TR.tex;U.uTrB.value.set(TR.x0,TR.z0,TR.size,0)}
 function stamp(x,z,R,dx,dz,a,burst){const k=TR.n/TR.size,cx=(x-TR.x0)*k-.5,cz=(z-TR.z0)*k-.5,r=R*k,d=TR.d;for(let j=Math.max(0,Math.floor(cz-r));j<=Math.min(TR.n-1,cz+r+1);j++)for(let i=Math.max(0,Math.floor(cx-r));i<=Math.min(TR.n-1,cx+r+1);i++){
     const ex=(i-cx)/k,ez=(j-cz)/k,l=Math.hypot(ex,ez);if(l>R)continue;const f=a*(1-smooth(R*.62,R,l)),q=(j*TR.n+i)*4;let ux=dx,uz=dz;if(burst&&l>.1){ux=ex/l;uz=ez/l}const m=Math.min(1,f*.5);d[q]=Math.max(d[q],f*255);d[q+1]=lerp(d[q+1],128+ux*126,m);d[q+2]=lerp(d[q+2],128+uz*126,m)}TR.dirty=true}
-function thump(a){U.uShk.value.set(S.x,S.z,1,1.15*a);stamp(S.x,S.z,5.6,0,0,1,true);if(WD)for(let i=0;i<18;i++){const b=i/18*TAU+Math.random()*.5,sx=Math.sin(b),cz=Math.cos(b),x=S.x+sx*6,z=S.z+cz*6,g=A.height(x,z);gust(x,g+.6,z,(g-A.height(x-sx*4,z-cz*4))/4,b,5+Math.random()*4,.24+Math.random()*.2,sx*.5,.3,cz*.5)}}
+function thump(a){U.uShk.value.set(S.x,S.z,1,1.15*a);stamp(S.x,S.z,5.6,0,0,1,true);}
 function groundStep(dt){const on=!LK.fin&&!LK.dawn&&LK.mode==='sphere',g=on&&(S.hop||0)<.5&&(S.lift||0)<.5,pw=on?smooth(1.5,TUNE.speed*1.5,S.sp)*(1-smooth(1,6,S.hop||0)):0,pu=U.uPush.value,sh=U.uShk.value;
-  pu.set(S.x,S.z,pu.z+(pw*1.35-pu.z)*Math.min(1,dt*5),0);sh.z+=dt*19;sh.w*=Math.exp(-dt*2.6);if(sh.w<.01)sh.w=0;
+  pu.set(S.x,S.z,pu.z+(pw*1.35-pu.z)*Math.min(1,dt*5),1-smooth(0,11,(S.hop||0)+(S.lift||0)));sh.z+=dt*19;sh.w*=Math.exp(-dt*2.6);if(sh.w<.01)sh.w=0;
   if(g&&S.sp>.6){const l=S.sp;stamp(S.x,S.z,3.7,S.vx/l,S.vz/l,1);}
-  windStep(dt,g);
   /* it springs back, slowly; quicker as the new day comes up */
   TR.dk+=dt;const per=LK.dawn?.06:.36;if(TR.dk>per){TR.dk=0;const d=TR.d,s=LK.dawn?4:1;let any=false;for(let i=0;i<d.length;i+=4)if(d[i]){d[i]=d[i]>s?d[i]-s:0;any=true}if(any)TR.dirty=true}
   if(TR.dirty&&tick%3===0){TR.dirty=false;TR.tex.needsUpdate=true}bitStep(dt)}
-/* ---------- wind: long soft strokes that peel off the sphere and stream back behind it. Painted with everything else ---------- */
-let WD=null;
-function makeWind(){const n=COARSE?30:54,SEG=12,pos=[],ix=[];for(let i=0;i<=SEG;i++){pos.push(i/SEG,-1,0,i/SEG,1,0);if(i<SEG){const k=i*2;ix.push(k,k+1,k+2,k+1,k+3,k+2)}}
-  const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);const at={};for(const k of['wA','wB','wC']){const a=new THREE.InstancedBufferAttribute(new Float32Array(n*4),4);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,a);at[k]=a}for(let i=0;i<n;i++)at.wB.array[i*4+3]=-99;g.instanceCount=n;
-  /* wA: start x,y,z and ground slope along it. wB: way it points, length, width, when it began. wC: outward x,y,z and a seed */
-  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:Object.assign({},U),transparent:true,depthWrite:false,side:THREE.DoubleSide,
-    vertexShader:`${GLSL_WARP}attribute vec4 wA,wB,wC;uniform float uTime;varying float vA,vS;
-      vec3 path(float u,float a){vec3 f=vec3(sin(wB.x),0.,cos(wB.x));float q=(1.-u)*wB.y*(.35+.65*smoothstep(0.,.5,a));vec3 p=wA.xyz-f*q+f*wB.y*.55*a;p.y-=wA.w*q*.9;
-        float o=(1.-u)*1.5+a*1.7;p+=wC.xyz*o*(.55+.45*wC.w);p+=cross(f,wC.xyz)*sin(u*4.2+wC.w*6.3+a*3.)*.55;return p;}
-      void main(){float a=(uTime-wB.w)/(.75+.45*wC.w),u=position.x;if(a<0.||a>1.){gl_Position=vec4(0.,0.,2.,1.);return;}vec3 p=path(u,a),t=normalize(path(u+.04,a)-path(u-.04,a)),v=normalize(cameraPosition-p),s=normalize(cross(t,v)+vec3(0.,.001,0.));
-        float tp=pow(max(sin(3.1416*min(1.,u*.94+.03)),0.),.8)*mix(.5,1.,u);p+=s*position.y*wB.z*tp*(.6+.6*a);vA=sin(3.1416*pow(a,.7))*smoothstep(0.,.25,u);vS=position.y;gl_Position=projectionMatrix*viewMatrix*vec4(warpW(p),1.);}`,
-    fragmentShader:`precision highp float;uniform vec3 uSunDir,uSun,uShadow,uFogColor;varying float vA,vS;void main(){vec3 c=mix(vec3(1.,.95,.82),uFogColor,.25)*mix(uShadow,uSun,smoothstep(-.05,.5,uSunDir.y))*1.12;gl_FragColor=vec4(c,vA*.78*(1.-.6*vS*vS));}`}));
-  m.frustumCulled=false;m.layers.set(4);m.renderOrder=5;A.group.add(m);WD={m,n,at,i:0,d:0,last:-9}}
-function gust(x,y,z,slope,dir,len,wid,ox,oy,oz){const i=WD.i=(WD.i+1)%WD.n,k=i*4;WD.at.wA.array.set([x,y,z,slope],k);WD.at.wB.array.set([dir,len,wid,U.uTime.value],k);WD.at.wC.array.set([ox,oy,oz,Math.random()],k);for(const q in WD.at)WD.at[q].needsUpdate=true;WD.last=LK.t}
-function windStep(dt,on){if(!WD)return;WD.m.visible=LK.t-WD.last<1.4;if(!on||S.sp<4.5)return;WD.d+=dt*S.sp;const step=(COARSE?.085:.055)*(S.sp+2)*.9,h=Math.atan2(S.vx,S.vz),fx=S.vx/S.sp,fz=S.vz/S.sp;
-  while(WD.d>step){WD.d-=step;const a=(Math.random()<.5?-1:1)*(Math.random()<.68?1.15+Math.random()*.75:Math.random()*1.1),r=TUNE.R+.5+Math.random()*.9,ox=Math.cos(h)*Math.sin(a),oz=-Math.sin(h)*Math.sin(a),oy=Math.cos(a),bx=S.x+ox*r-fx*1.5,bz=S.z+oz*r-fz*1.5,gy=A.height(bx,bz),y=Math.max(gy+.55,S.g.position.y+oy*r),L=3+S.sp*(.28+Math.random()*.24);
-    gust(bx,y,bz,(gy-A.height(bx-fx*5,bz-fz*5))/5,h,L,.3+Math.random()*.34,ox,Math.max(.05,oy),oz)}}
 /* petals and chaff when it goes through a crop */
 let BT=null;
 function makeBits(){const n=COARSE?70:130,g=new THREE.BufferGeometry(),p=new Float32Array(n*3),c=new Float32Array(n*3),a=new Float32Array(n*3);for(let i=0;i<n;i++)a[i*3+1]=Math.random();for(const[k,v]of[['position',p],['aC',c],['aB',a]])g.setAttribute(k,new THREE.BufferAttribute(v,3).setUsage(THREE.DynamicDrawUsage));
@@ -530,16 +521,16 @@ const passL=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:null},uC:{value:
       float a=uS*kk*smoothstep(0.,.25,e)*(.8+.2*sin(uT*.7)),c=cos(a),n=sin(a);d=mat2(c,-n,n,c)*d;d.x/=uA;uv=uC+d;}
     vec2 b=min(vUv,1.-vUv);uv=mix(vUv,uv,smoothstep(0.,.26,b.x)*smoothstep(0.,.26,b.y));gl_FragColor=texture2D(tDiffuse,clamp(uv,.001,.999));}`});
 /* the 3D bend, and how high it has pushed the ground up at a spot (so the camera stays above it) */
-function bendStep(dt,t){const F=LK.fin,want=F?(F.p<8.2?TUNE.bendUp:TUNE.bend[0]):LK.mode==='title'?TUNE.bend[0]:lerp(TUNE.bend[0],TUNE.bend[1],bulk());S.bend=S.bend==null?want:lerp(S.bend,want,Math.min(1,dt*1.5));const a=S.bend<.004?0:S.bend;
+function bendStep(dt,t){const F=LK.fin;let want=F?(F.p<8.2?TUNE.bendUp:TUNE.bend[0]):LK.mode==='title'?TUNE.bend[0]:lerp(TUNE.bend[0],TUNE.bend[1],bulk());want=Math.min(.9,want*SET.bend);S.bend=S.bend==null?want:lerp(S.bend,want,Math.min(1,dt*(SET.bend?1.5:6)));const a=S.bend<.004?0:S.bend;
   U.uWC.value.copy(S.g.position);U.uWP.value.set(TUNE.R+1+LK.big*.95,a?lerp(7,42,a):0,1.1*a*a,6.5*a);U.uWT.value=t}
 function heaveAt(d){const w=U.uWP.value,e=(d-w.x)/w.y;return e<=0||e>=1?0:w.w*1.85*(1-e)*(1-e)*smooth(0,.3,e)}
 function camFloor(x,z){let h=-1e9;for(const[a,b]of[[0,0],[7,0],[-7,0],[0,7],[0,-7]])h=Math.max(h,A.height(x+a,z+b)+heaveAt(Math.hypot(x+a-S.x,A.height(x+a,z+b)-S.y,z+b-S.z)));return h}
 /* how loaded the sphere is, 0 to 1: this drives the distortion */
 function bulk(){return Math.min(1,LK.stuck.reduce((n,k)=>n+(k.kind==='sheep'||k.kind==='fox'?1:TUNE[k.kind].plant?.22:2),0)/A.allSheep.length)}
 /* ---------- the loop ---------- */
-const camAt=new THREE.Vector3(),camTo=new THREE.Vector3();let camInit=false;
+const _gp={position:new THREE.Vector3()},camAt=new THREE.Vector3(),camTo=new THREE.Vector3();let camInit=false;
 function lurkSetup(){const V=gsView(),at=(u,v)=>[V.ox+V.fx*u+V.rx*v,V.oz+V.fz*u+V.rz*v],c=at(55,-5);VW={x:V.ox,z:V.oz,yaw:Math.atan2(V.fx,V.fz),at,cx:c[0],cz:c[1]};
-  S=makeSphere();const[x,z]=at(34,4);placeSphere(x,z);tidySheep();cullSheep();tileGround();makeWheat();makePlants();setupHorses();setupQuads();makeFlies();makeTrail();makeBits();makeWind();LK.rest=A.allSheep.map(q=>({x:q.x,z:q.z,yaw:q.yaw}));P.yaw=VW.yaw+Math.PI;P.pitch=-.04;dayFrozen=true;dayHour=16.4;applySet();
+  S=makeSphere();const[x,z]=at(34,4);placeSphere(x,z);tidySheep();cullSheep();tileGround();makeWheat();makePlants();setupHorses();setupQuads();makeFlies();makeTrail();makeBits();LK.rest=A.allSheep.map(q=>({x:q.x,z:q.z,yaw:q.yaw}));P.yaw=VW.yaw+Math.PI;P.pitch=-.04;dayFrozen=true;dayHour=16.4;applySet();
   applyLight(dayLight(dayHour));sphereCube(6);
   card('Let’s Roll!','You are a mirror ball. Collecting.','Get what you can before dark.','Start rolling');$('lkSay').textContent=LINES.crack;sayT=1e9;
   $('lkLoad').style.opacity=0;setTimeout(()=>$('lkLoad').remove(),900)}
@@ -562,20 +553,20 @@ function lurkFrame(fixed){const raw=fixed||clock.getDelta(),dt=Math.min(raw,.05)
   for(const f of A.anims)guard(()=>f(t,camPos,dt),'animation');
   if(LK.mode==='sphere'){if(!LK.fin&&!LK.dawn){const all=!freeSheep().length;LK.hour=Math.min(20.1,LK.hour+dt*3.7/TUNE.day*(all?14:1));if(LK.hour>=20.1)startFinale()}if(!LK.dawn)dayHour=LK.hour}lightAcc+=dt;if(lightAcc>.12){lightAcc=0;applyLight(dayLight(dayHour))}
   if(fixed&&!DBG.draw)return;
-  guard(()=>ambStep(dt),'ambience');guard(()=>musicStep(dt),'music');guard(shadowPass,'shadows');guard(()=>meadowUpdate(A,camera),'meadow');
-  if(SET.mirror&&tick%(quality>1?4:SET.mirror)===0)sphereCube(1);
+  guard(()=>ambStep(dt),'ambience');guard(()=>musicStep(dt),'music');guard(()=>timed('shadows',shadowPass),'shadows');guard(()=>{_gp.position.set(S.x,A.height(S.x,S.z),S.z);meadowUpdate(A,_gp)},'meadow');
+  timed('mirror',()=>{if(SET.mirror&&tick%(quality>1?4:SET.mirror)===0)sphereCube(1)});
   tileStep();hud();sayPlace();
-  renderer.setRenderTarget(rt);renderer.render(scene,camera);
+  timed('scene',()=>{renderer.setRenderTarget(rt);renderer.render(scene,camera)});
   const v=_v3.set(S.g.position.x,S.g.position.y,S.g.position.z),dd=v.distanceTo(camera.position);v.project(camera);const lu=passL.uniforms;let src=rt.texture;
-  if(v.z<1&&dd>TUNE.R*1.5){lu.uC.value.set(v.x*.5+.5,v.y*.5+.5);lu.uR.value=TUNE.R/Math.sqrt(dd*dd-25)/Math.tan(camera.fov*Math.PI/360)*.5;lu.uA.value=camera.aspect;{const a=S.bend||0;lu.uW.value=lerp(.4,2.2,a);lu.uK.value=.6*a;lu.uS.value=.5*a;lu.uT.value=t;S.legs=lerp(S.legs||0,LK.stuck.length?1:0,Math.min(1,dt*3));lu.uI.value=(.08+.2*LK.big)*S.legs}runPass(passL,src,rtW);src=rtW.texture}
+  if((S.bend||0)>.004&&v.z<1&&dd>TUNE.R*1.5){lu.uC.value.set(v.x*.5+.5,v.y*.5+.5);lu.uR.value=TUNE.R/Math.sqrt(dd*dd-25)/Math.tan(camera.fov*Math.PI/360)*.5;lu.uA.value=camera.aspect;{const a=S.bend||0;lu.uW.value=lerp(.4,2.2,a);lu.uK.value=.6*a;lu.uS.value=.5*a;lu.uT.value=t;S.legs=lerp(S.legs||0,LK.stuck.length?1:0,Math.min(1,dt*3));lu.uI.value=(.08+.2*LK.big)*S.legs}timed('distortion',()=>runPass(passL,rt.texture,rtW));src=rtW.texture}else if(GT.L[GT.want]==='distortion'){GT.ms.distortion=0;GT.want=(GT.want+1)%GT.L.length}
   if(tick%30===1)brush();
-  if(SET.paint){runPass(passA,src,rt2);runPass(passB,rt2.texture,null)}else runPass(passB,src,null)}
-function frameLoop(){if(!(window.DBG&&DBG.pause))try{lurkFrame()}catch(e){reportErr(e,'main loop')}requestAnimationFrame(frameLoop)}
+  timed('painting',()=>{if(SET.paint){runPass(passA,src,rt2);runPass(passB,rt2.texture,null)}else runPass(passB,src,null)})}
+function frameLoop(){if(!(window.DBG&&DBG.pause))try{const a=performance.now();lurkFrame();GT.cpu+=(performance.now()-a-GT.cpu)*.06}catch(e){reportErr(e,'main loop')}requestAnimationFrame(frameLoop)}
 updatePaint();
 /* brush size follows the size of the picture, so a big laptop screen isn't painted with a tiny brush */
 function brush(){const v=new THREE.Vector2();renderer.getDrawingBufferSize(v);passA.uniforms.uRad.value=1.6*clamp(Math.sqrt(v.x*v.y)/720,1,1.9)}
 brush();
 setTimeout(()=>{try{enterArea(AREAS[0]);lurkSetup();requestAnimationFrame(frameLoop)}catch(e){reportErr(e,'start');$('lkLoad').textContent='The paddock would not load: '+e.message}},80);
-if(/[?&]debug/.test(location.search))window.DBG={get WD(){return WD},thump,speedStep,get RQ(){return RQ},startDawn,AU,U,TILES,TR,LK,SET,applySet,renderer,scene,shadowPass,sphereCube,passes:{passA,passB,passL},runPass,rt,rt2,rtW,A,get insts(){return[CROPS,WH]},pause:false,draw:false,sim(n,f){for(let i=0;i<n;i++){f&&f(i);lurkFrame(1/30)}},shot(){S.legs=LK.stuck.length?1:0;S.bend=LK.fin?S.bend:lerp(TUNE.bend[0],TUNE.bend[1],bulk());for(let i=0;i<120;i++)meadowUpdate(A,camera);sphereCube(6);DBG.draw=true;brush();tick=3;lurkFrame(1/60);tick=3;lurkFrame(1/60);DBG.draw=false},keys,camera,TUNE,P,get S(){return S},get WH(){return WH},startFinale,get CROPS(){return CROPS},uvAt,get A(){return A},get VW(){return VW},begin,placeSphere,get fps(){return fps},get q(){return quality}};
+if(/[?&]debug/.test(location.search))window.DBG={GT,thump,speedStep,get RQ(){return RQ},startDawn,AU,U,TILES,TR,LK,SET,applySet,renderer,scene,shadowPass,sphereCube,passes:{passA,passB,passL},runPass,rt,rt2,rtW,A,get insts(){return[CROPS,WH]},pause:false,draw:false,sim(n,f){for(let i=0;i<n;i++){f&&f(i);lurkFrame(1/30)}},shot(){S.legs=LK.stuck.length?1:0;S.bend=LK.fin?S.bend:lerp(TUNE.bend[0],TUNE.bend[1],bulk());sphereCube(6);DBG.draw=true;brush();tick=3;lurkFrame(1/60);tick=3;lurkFrame(1/60);DBG.draw=false},keys,camera,TUNE,P,get S(){return S},get WH(){return WH},startFinale,get CROPS(){return CROPS},uvAt,get A(){return A},get VW(){return VW},begin,placeSphere,get fps(){return fps},get q(){return quality}};
 })();
 </script>
