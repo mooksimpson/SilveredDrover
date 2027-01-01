@@ -84,11 +84,17 @@ i0=h.index('const TERRAIN_FRAG');i1=h.index('const MEADOW_VERT');t=h[i0:i1]
 assert t.count('${GLSL_NOISE}')==1 and t.count('base*=.9+.18*n3;')==1
 t=t.replace('${GLSL_NOISE}','${GLSL_NOISE}${GLSL_ROLL}').replace('base*=.9+.18*n3;',"""base*=.9+.18*n3;
     vec3 rl=rollAt(vW.xz);if(rl.x>.01){float st=vnoise(vW.xz*.75)*.6+vnoise(vW.xz*2.3)*.4,e=rl.x*(1.-rl.x)*4.;
-      base=mix(base,base*mix(vec3(.68,.58,.50),vec3(1.02,.96,.84),smoothstep(.3,.7,st)),rl.x*.85);base=mix(base,base*vec3(.70,.60,.52),e*.5);}""")
+      base=mix(base,base*mix(vec3(.68,.58,.50),vec3(1.02,.96,.84),smoothstep(.3,.7,st)),rl.x*.85);base=mix(base,base*vec3(.70,.60,.52),e*.5);}
+    {float gr=distance(vW.xz,uPush.xy),gw=uPush.z*smoothstep(3.,6.,gr)*(1.-smoothstep(9.,21.,gr)),gs=gr-uShk.z;   /* gusts running out over the grass */
+      if(gw>.01)base*=1.+gw*.24*smoothstep(-.2,.9,sin(gr*.95-uTime*8.5+vnoise(vW.xz*.3)*5.))*(.5+.5*vnoise(vW.xz*.8));base*=1.+uShk.w*.32*exp(-gs*gs*.14);}""")
 h=h[:i0]+t+h[i1:]
 # near grass: not in the mirror or the shadow map. And no second opinion about speed from the old game
 sub("m.frustumCulled=false;A.group.add(m);MEADOW.mesh=m;","m.frustumCulled=false;m.layers.set(4);A.group.add(m);MEADOW.mesh=m;")
 h=re.sub(r"if\(!LITE&&window\.TV\)TV\.watchSpeed\(.*?\}\);\n","",h,count=1)
+# painting: 36 looks per pixel instead of 64, spread over the same brush
+sub("for(int j=0;j<=3;j++){for(int i=0;i<=3;i++){vec2 o=vec2(float(i),float(j))*px;","for(int j=0;j<=2;j++){for(int i=0;i<=2;i++){vec2 o=vec2(float(i),float(j))*px*1.5;")
+sub("m0/=16.;m1/=16.;m2/=16.;m3/=16.;","m0/=9.;m1/=9.;m2/=9.;m3/=9.;")
+sub("abs(s0/16.-m0*m0),v1=abs(s1/16.-m1*m1),v2=abs(s2/16.-m2*m2),v3=abs(s3/16.-m3*m3)","abs(s0/9.-m0*m0),v1=abs(s1/9.-m1*m1),v2=abs(s2/9.-m2*m2),v3=abs(s3/9.-m3*m3)")
 i=h.index('updatePaint();\nenterArea(AREAS[0]);');h=h[:i]+open('lurk.js',encoding='utf8').read()+'</body></html>\n'
 os.makedirs(OUT,exist_ok=True);open(OUT+'index.html','w',encoding='utf8').write(h)
 for f in re.findall(r'src="((?:lib|models)/[^"]+)"',h)+['audio/magpie.mp3','audio/sheep.mp3','audio/kookaburra.mp3','audio/quiet-bush.mp3','audio/whipbird.mp3','audio/music-golden-summer.mp3']:
