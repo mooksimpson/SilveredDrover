@@ -8,7 +8,7 @@ h=re.sub(r'^<!doctype html>.*?<body>\n','',h,count=1,flags=re.S)
 sub('<title>Golden Summers</title>','')
 sub('<meta name="claude:viewport-fit-sides" content="cover">','')
 desc='A browser game set in a painterly 3D paddock after a famous Australian landscape. You play a house-sized mirror sphere with black eyes and fangs that rolls over sheep, horses, cows, foxes, crops, weeds and a cottage garden, all introduced species, and collects them, legs and stalks sticking out of its surface, a bit like Katamari. Stop and it turns to look at you and smiles. The air bends more the more you carry. Touch and keyboard.'
-h='<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>It was here first</title>\n<meta name="claude:search" content="'+desc+'">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body style="margin:0">\n'+h
+h='<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Silver Drover</title>\n<meta name="claude:search" content="'+desc+'">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body style="margin:0">\n'+h
 # new UI goes in before the engine's libraries so its first words show while they load
 lib='<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
 sub(lib,open('ui.html',encoding='utf8').read()+lib)
@@ -61,6 +61,31 @@ assert 'wp+=warpW(offset)' in v and 'vSee=1.;' in v
 h=h[:i0]+v+h[i1:]
 sub("varying float vWY;varying vec3 vWP;${GLSL_SHADOW}\n  void main(){if(vWY<uClipY)discard;vec4 t=texture2D(map,vUv);","varying float vWY;varying vec3 vWP;varying float vSee;${GLSL_SHADOW}\n  void main(){if(vWY<uClipY)discard;if(vSee<.99&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>vSee)discard;vec4 t=texture2D(map,vUv);")
 
+# ---- grazing: same cure as Feeding Time. The neck stretches down to the grass instead of folding the head back into the chest
+sub("bend(rig,'Neck',graze*1.9+Math.sin(ph*2)*.04*amt);bend(rig,'Head',graze*.9+(graze>.5?Math.sin(t*5)*.06*graze:0))}",
+ "const hb=rig.bones.Head;if(hb){if(!rig.hp){rig.hp=hb.position.clone();sheepNeck(rig)}hb.position.copy(rig.hp).multiplyScalar(1+1.6*graze);if(rig.nk)rig.nk.visible=graze>.05}\n  bend(rig,'Neck',graze*1.6+Math.sin(ph*2)*.04*amt);bend(rig,'Head',graze*-.5+(graze>.5?Math.sin(t*5)*.07:0))}")
+# ---- shadows fade in and out as the sun comes and goes, instead of switching
+sub("if(uShadowOn<.5)return 1.;","if(uShadowOn<.01)return 1.;");sub("return mix(1.,s/9.,fade);}","return mix(1.,s/9.,fade*uShadowOn);}")
+sub("U.uShadowMap.value=shadowRT.depthTexture;U.uShadowOn.value=1}","U.uShadowMap.value=shadowRT.depthTexture;U.uShadowOn.value=smooth(.08,.2,sd.y)}")
+# ---- the ground remembers where the sphere has been, and the grass blows away from it
+sub("  uWC:{value:new THREE.Vector3(0,-9999,0)}","  uTrail:{value:null},uTrB:{value:new THREE.Vector4(0,0,1,0)},uPush:{value:new THREE.Vector4(0,-9999,0,0)},uShk:{value:new THREE.Vector4(0,-9999,0,0)},\n  uWC:{value:new THREE.Vector3(0,-9999,0)}")
+ROLL="""uniform sampler2D uTrail;uniform vec4 uTrB,uPush,uShk;
+vec3 rollAt(vec2 p){vec2 q=(p-uTrB.xy)/uTrB.z;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)return vec3(0.);vec3 t=texture2D(uTrail,q).rgb;return vec3(t.r,t.gb*2.-1.);}   /* how flat, and which way it was pushed */
+"""
+WIND="""vec2 windAt(vec2 p,float tm){vec2 d=p-uPush.xy;float r=length(d)+.01,w=uPush.z*smoothstep(1.5,4.,r)*(1.-smoothstep(5.,15.,r));vec2 o=d/r*w*(.78+.34*sin(tm*12.-r*1.5));
+  float s=r-uShk.z;return o+d/r*uShk.w*exp(-s*s*.1);}
+"""
+sub("const GLSL_NOISE=`","const GLSL_ROLL=`"+ROLL+"`,GLSL_WIND=`"+WIND+"`;\nconst GLSL_NOISE=`")
+sub("const MEADOW_VERT=`${GLSL_WARP}","const MEADOW_VERT=`${GLSL_WARP}${GLSL_ROLL}${GLSL_WIND}")
+sub("vec3 w=warpW(iPos+p);vW=w;","vec3 rl=rollAt(iPos.xz);vec2 wd=windAt(iPos.xz,uTime);p.y*=1.-.84*rl.x;p.y*=1.-.4*min(1.,length(wd));p.xz+=(rl.yz*rl.x*.95+wd*1.05)*k*iSc*fade;vec3 w=warpW(iPos+p);vW=w;")
+i0=h.index('const BB_VERT=`${GLSL_WARP}');h=h.replace('const BB_VERT=`${GLSL_WARP}','const BB_VERT=`${GLSL_WARP}${GLSL_ROLL}${GLSL_WIND}',1)
+sub("wp+=warpW(offset)-offset;","if(scale<2.6){vec3 rl=rollAt(offset.xz);wp.y-=position.y*scale*.78*rl.x;wp.xz+=(rl.yz*rl.x*.8+windAt(offset.xz,uTime)*.7)*position.y*position.y*scale*.6;}wp+=warpW(offset)-offset;")
+i0=h.index('const TERRAIN_FRAG');i1=h.index('const MEADOW_VERT');t=h[i0:i1]
+assert t.count('${GLSL_NOISE}')==1 and t.count('base*=.9+.18*n3;')==1
+t=t.replace('${GLSL_NOISE}','${GLSL_NOISE}${GLSL_ROLL}').replace('base*=.9+.18*n3;',"""base*=.9+.18*n3;
+    vec3 rl=rollAt(vW.xz);if(rl.x>.01){float st=vnoise(vW.xz*.75)*.6+vnoise(vW.xz*2.3)*.4,e=rl.x*(1.-rl.x)*4.;
+      base=mix(base,base*mix(vec3(.68,.58,.50),vec3(1.02,.96,.84),smoothstep(.3,.7,st)),rl.x*.85);base=mix(base,base*vec3(.70,.60,.52),e*.5);}""")
+h=h[:i0]+t+h[i1:]
 i=h.index('updatePaint();\nenterArea(AREAS[0]);');h=h[:i]+open('lurk.js',encoding='utf8').read()+'</body></html>\n'
 os.makedirs(OUT,exist_ok=True);open(OUT+'index.html','w',encoding='utf8').write(h)
 for f in re.findall(r'src="((?:lib|models)/[^"]+)"',h)+['audio/magpie.mp3','audio/sheep.mp3','audio/kookaburra.mp3','audio/quiet-bush.mp3','audio/whipbird.mp3','audio/music-golden-summer.mp3']:
