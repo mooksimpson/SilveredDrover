@@ -47,7 +47,7 @@ function makeSphere(){const R=TUNE.R,crt=new THREE.WebGLCubeRenderTarget(COARSE?
         c=mix(c,mix(vec3(.86,.89,.96),uZenith,.25),.16*(1.-uGhost));
         c=mix(c,vec3(.97,.97,1.),pow(1.-nv,2.6)*.55*(1.-uGhost*.6));
         c+=uSun*(pow(max(dot(Rf,uSunDir),0.),260.)*1.5+pow(max(dot(Rf,uSunDir),0.),12.)*.07)*(1.-uGhost*.55);
-        float f=1.-exp(-uFogDensity*uFogDensity*vD*vD);gl_FragColor=vec4(mix(c,uFogColor,f),1.);}`}));
+        float f=1.-exp(-uFogDensity*uFogDensity*vD*vD);gl_FragColor=vec4(mix(c,uFogColor,f),.75);}`}));   /* alpha .75 tells the painter this is the sphere: it gets a bigger brush */
   g.add(ball);
   const face=new THREE.Group();face.rotation.order='YXZ';g.add(face);
   const on=(lon,lat,r)=>{const a=lon*Math.PI/180,b=lat*Math.PI/180;return new THREE.Vector3(Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)).multiplyScalar(r)};
@@ -259,7 +259,7 @@ function coach(dt){const off=LK.mode!=='sphere'||LK.auto||LK.over||LK.fin||LK.da
     const near=S.sp>3&&(freeSheep().some(ahead)||LK.horses.some(q=>!q.taken&&ahead(q))||CROPS.some(c=>c.kind!=='capeweed'&&c.L.some((q,i)=>i%9===0&&q.on&&ahead(q)))||WH.L.some((c,i)=>i%40===0&&c[5]&&ahead({x:c[0],z:c[2]})));
     CO.lost=S.sp>3&&!near?CO.lost+.5:near?0:CO.lost;const quiet=LK.t-CO.last,left=LK.hour<19.7;
     if(!CO.goal&&left&&LK.t>CO.until){
-      if(CO.lost>=4.5&&quiet>5&&CO.mapN<3&&LK.t-CO.mapT>28&&LK.t>voxBusy){CO.lost=0;CO.last=Math.max(CO.last,LK.t-5);pingMap('Have a look at the map. The white dots are sheep')}
+      if(CO.lost>=4.5&&quiet>5&&CO.mapN<3&&LK.t-CO.mapT>28&&LK.t>voxBusy){CO.lost=0;CO.last=Math.max(CO.last,LK.t-5);pingMap('Have a look at the map. The white dots are sheep. Go Get ’em.')}
       else if(quiet>(near?15:9)&&LK.t>voxBusy){let best=null,bs=1e9;for(const G of GOALS){const L=G.at();if(!L.length)continue;const d=Math.min(...L.map(q=>Math.hypot(q.x-S.x,q.z-S.z))),seen=L.some(onScreen),sc=d+(G.far||0)+(seen?0:30)+(CO.said[G.k]||0)*70+((LK.got[G.k]||0)>2?25:0);if(sc<bs){bs=sc;best=G}}
         if(best){CO.goal=best;best.hit=0;CO.said[best.k]=(CO.said[best.k]||0)+1;CO.t=LK.t+13;CO.text=best.say;CO.until=LK.t+5.5;CO.L=null;if(!best.at().some(onScreen))pingMap()}}}}
   const G=CO.goal;if(G&&LK.t>CO.t){CO.goal=null;CO.last=Math.max(CO.last,LK.t-1)}
@@ -426,7 +426,7 @@ function reap(){if(!inField(S.x,S.z,6))return;let hit=0,c0=null;for(let i=0;i<WH
 /* sheep that bolt still have to stay in the paddock */
 function fenceIn(){for(const q of A.allSheep){if(q.taken)continue;const x=q.x-VW.cx,z=q.z-VW.cz,d=Math.hypot(x,z);if(d>150){q.x=VW.cx+x/d*150;q.z=VW.cz+z/d*150}}}
 /* ---------- screens and buttons ---------- */
-function card(h,p,p2,b,no){$('lkH').textContent=h;$('lkP').textContent=p;$('lkP2').textContent=p2;$('lkGo1').textContent=b;$('lkGo2').hidden=!no;$('lkGo2').textContent=no||'';$('lkCard').hidden=false;$('lkMap').hidden=true;$('lkCtl').hidden=true;$('lkTop').hidden=true;hint('')}
+function card(h,p,p2,b,no){$('lkH').textContent=h;$('lkP').textContent=p;$('lkP2').textContent=p2;$('lkGo1').textContent=b;$('lkGo1').hidden=false;$('lkStart').hidden=true;$('lkGo2').hidden=!no;$('lkGo2').textContent=no||'';$('lkCard').hidden=false;$('lkMap').hidden=true;$('lkCtl').hidden=true;$('lkTop').hidden=true;hint('')}
 /* from the title: straight into the afternoon. Moving starts it too, and keeps you moving */
 function begin(go){const held=go?[...keys]:[];started=true;audio();loadSounds();loadVoice().then(()=>{if(LK.mode==='sphere'&&!LK.fin&&!LK.auto&&LK.t-LK.t0<4)say('crack')});musicTo('summer');resetGame();
   const[x,z]=VW.at(24,-9);placeSphere(x,z);P.yaw=VW.yaw+Math.PI;P.pitch=-.14;playOn(false);S.fy=P.yaw;S.ft=-.4;S.tv=0;S.smile=TUNE.smile[0];S.face.quaternion.setFromEuler(_eu.set(S.ft,S.fy,0));   /* starts face to face with you */
@@ -484,7 +484,7 @@ function lurkKey(k,e){if([' ','arrowup','arrowdown'].includes(k)&&LK.mode!=='tit
   const flip=()=>{try{const p=cur()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):go.call(el);if(p&&p.catch)p.catch(()=>{b.hidden=true})}catch(e){b.hidden=true}};
   b.onclick=()=>{b.blur();flip()};addEventListener('keydown',e=>{if(e.key.toLowerCase()==='f'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!b.hidden)flip()});
   const sync=()=>{const on=!!cur();b.setAttribute('aria-label',on?'Leave full screen':'Full screen');b.title=on?'Leave full screen':'Full screen';b.classList.toggle('on',on)};d.addEventListener('fullscreenchange',sync);d.addEventListener('webkitfullscreenchange',sync);sync()}
-$('lkGo1').onclick=e=>{e.currentTarget.blur();if(LK.mode==='title'){goFull();begin()}else if(!LK.dawn)startDawn(false)};
+$('lkGo1').onclick=e=>{e.currentTarget.blur();if(LK.mode!=='title'&&!LK.dawn)startDawn(false)};
 /* on a phone, dragging a thumb anywhere on the title starts it, and that thumb is already steering */
 {let full=false;const ends=()=>{if(full){full=false;goFull()}};addEventListener('pointerup',ends);
   canvas.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(LK.mode!=='title'||!p||e.pointerType!=='touch'||Math.hypot(e.clientX-p.sx,e.clientY-p.sy)<14)return;
@@ -600,7 +600,7 @@ const _gp={position:new THREE.Vector3()},camAt=new THREE.Vector3(),camTo=new THR
 function lurkSetup(){const V=gsView(),at=(u,v)=>[V.ox+V.fx*u+V.rx*v,V.oz+V.fz*u+V.rz*v],c=at(55,-5);VW={x:V.ox,z:V.oz,yaw:Math.atan2(V.fx,V.fz),at,cx:c[0],cz:c[1]};
   S=makeSphere();const[x,z]=at(34,4);placeSphere(x,z);tidySheep();cullSheep();for(const q of A.allSheep)crisp(q.g);crisp(S.face);tileGround();makeWheat();makePlants();setupHorses();setupQuads();makeFlies();makeTrail();makeBits();makeArrows();LK.rest=A.allSheep.map(q=>({x:q.x,z:q.z,yaw:q.yaw}));P.yaw=VW.yaw+Math.PI;P.pitch=-.04;dayFrozen=true;dayHour=16.4;applySet();
   applyLight(dayLight(dayHour));sphereCube(6);
-  card('Let’s Roll!','You are a mirror ball. Collecting.','Get what you can before dark.',COARSE?'Start rolling':'Start rolling, or just move');$('lkSay').textContent=LINES.crack;sayT=1e9;
+  card('Let’s Roll!','You are a mirror ball. Collecting.','Get what you can before dark.','');$('lkGo1').hidden=true;$('lkStart').hidden=false;$('lkStart').textContent=COARSE?'Drag your thumb to start':'WASD Keys to start';$('lkSay').textContent=LINES.crack;sayT=1e9;
   $('lkLoad').style.opacity=0;setTimeout(()=>$('lkLoad').remove(),900)}
 let simT=0;
 function lurkFrame(fixed){const raw=fixed||clock.getDelta(),dt=Math.min(raw,.05),t=simT+=dt;U.uTime.value=t;tick++;LK.t=t;

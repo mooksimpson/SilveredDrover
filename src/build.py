@@ -113,6 +113,8 @@ sub("abs(s0/16.-m0*m0),v1=abs(s1/16.-m1*m1),v2=abs(s2/16.-m2*m2),v3=abs(s3/16.-m
 # shadow map: nothing in it needs to look up shadows, and it can be a bit smaller
 sub("renderer.setRenderTarget(shadowRT);renderer.clear();renderer.render(scene,sunCam);","U.uShadowOn.value=0;renderer.setRenderTarget(shadowRT);renderer.clear();renderer.render(scene,sunCam);")
 sub("const SHS=LITE?1024:2048,","const SHS=LITE?1024:1536,")
+# the sphere (marked by alpha .75) gets a bigger brush (15% was invisible)
+sub("vec2 px=uRad/uRes;","float mk=texture2D(tDiffuse,uv).a;vec2 px=uRad*(mk>.6&&mk<.9?1.4:1.)/uRes;")
 # the landscape is painted without the animals in it (they are marked by alpha 0), so they don't smear into the paint
 sub("m2=m0,m3=m0,s0=m0,s1=m0,s2=m0,s3=m0,c;","m2=m0,m3=m0,s0=m0,s1=m0,s2=m0,s3=m0,c;vec4 w=vec4(0.),t;float q,all=1.-step(.5,texture2D(tDiffuse,uv).a);")
 for n,o in((0,"-o.x,-o.y"),(1,"o.x,-o.y"),(2,"o.x,o.y"),(3,"-o.x,o.y")):

@@ -19,6 +19,7 @@
 #lkCard{position:absolute;left:50%;bottom:calc(var(--b) + 22px);transform:translateX(-50%);width:min(640px,calc(100vw - 32px));text-align:center;pointer-events:auto}
 #lkCard h1{margin:0;text-wrap:balance;font:400 clamp(40px,6vw,62px)/1 var(--f-display)}
 #lkCard p{margin:10px 0 0;font:400 20px/1.35 var(--f-display);text-wrap:balance}
+#lk #lkStart{margin-top:16px;font:italic 400 clamp(27px,4.4vw,36px)/1.1 var(--f-display)}
 #lkCard .row{display:flex;flex-wrap:wrap;gap:4px 44px;justify-content:center;margin-top:10px}
 #lkCard .row button,#lk #lkAgain{font:italic 400 clamp(27px,4.4vw,36px)/1.1 var(--f-display);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
 #lk #lkGo2{opacity:.92}#lk [hidden]{display:none!important}
@@ -49,6 +50,6 @@
   <div id="lkPops" aria-hidden="true"></div>
   <div id="lkCtl" hidden aria-label="Keys"><div><span><b class="k" data-k="w">W</b><b class="k" data-k="a">A</b><b class="k" data-k="s">S</b><b class="k" data-k="d">D</b></span>Roll</div><div><span><b class="k" data-k="arrowup">↑</b><b class="k" data-k="arrowdown">↓</b><b class="k" data-k="arrowleft">←</b><b class="k" data-k="arrowright">→</b></span>Roll and turn (or drag to look)</div><div><span><b class="k" data-k="shift">Shift</b></span>Faster</div><div><span><b class="k" data-k=" ">Space</b></span>Jump</div></div>
   <button id="lkAgain" type="button" hidden>Start again</button>
-  <section id="lkCard" hidden><h1 id="lkH"></h1><p id="lkP"></p><p id="lkP2"></p>
+  <section id="lkCard" hidden><h1 id="lkH"></h1><p id="lkP"></p><p id="lkP2"></p><p id="lkStart" hidden></p>
     <div class="row"><button type="button" class="primary" id="lkGo1">Start rolling</button><button type="button" id="lkGo2" hidden>No thanks</button></div></section>
 </div>
