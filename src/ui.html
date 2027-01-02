@@ -10,7 +10,8 @@
 #lkTop b{display:block;font:400 24px/1.05 var(--f-display)}
 #lkTop #lkScore{display:block;font:400 25px/1.1 var(--f-display)}#lkTop span{font-size:14px;font-variant-numeric:tabular-nums}
 #lkMore{display:block}#lkTop #lkTime{display:block;font:400 40px/1 var(--f-display);margin-bottom:4px}
-#lk #lkFull{position:absolute;right:max(8px,env(safe-area-inset-right,0px));bottom:var(--b);width:46px;height:46px;padding:11px;filter:drop-shadow(0 1px 2px rgba(24,14,6,.9)) drop-shadow(0 0 6px rgba(24,14,6,.6))}#lk #lkFull[hidden]{display:none}#lkFull svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#lkFull .i{display:none}#lkFull.on .i{display:inline}#lkFull.on .o{display:none}
+#lkBtns{position:absolute;right:max(8px,env(safe-area-inset-right,0px));bottom:var(--b);display:flex;gap:4px}
+#lk #lkFull,#lk #lkMute{width:46px;height:46px;padding:11px;filter:drop-shadow(0 1px 2px rgba(24,14,6,.9)) drop-shadow(0 0 6px rgba(24,14,6,.6))}#lk #lkFull[hidden]{display:none}#lkFull svg,#lkMute svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#lkFull .i,#lkMute .i{display:none}#lkMute.on .o{display:none}#lkMute.on .i{display:block}#lkFull.on .i{display:inline}#lkFull.on .o{display:none}
 #lkHint{position:absolute;left:50%;bottom:calc(var(--b) + 34px);transform:translateX(-50%);width:min(86vw,560px);text-align:center;font:400 clamp(21px,2.6vw,29px)/1.2 var(--f-display);text-wrap:balance;color:#fff;text-shadow:var(--sh)}
 #lkMap{position:absolute;right:12px;top:var(--t);width:clamp(140px,40vw,210px);aspect-ratio:1;border-radius:50%;overflow:hidden}
 #lkMapC{width:100%;height:100%;display:block}
@@ -26,17 +27,18 @@
 #lk #lkAgain{position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(var(--b) + 56px)}
 #lkCtl{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:var(--b);font:400 16px/1.2 var(--f-display)}
 #lkCtl div{display:flex;align-items:center;gap:12px;margin-top:8px}#lkCtl span{display:flex;gap:4px}
+#lkKeys{display:flex;align-items:center;justify-content:center;gap:16px}#lkStart .pad{display:grid;grid-template-columns:repeat(3,34px);gap:5px}#lkStart .up{grid-column:2}#lkStart .k:not(.up):nth-child(2){grid-column:1}#lk #lkStart .k{width:34px;height:34px;box-sizing:border-box;border:1.5px solid #fff;border-radius:5px;font:600 17px/31px var(--f-ui);box-shadow:0 1px 4px rgba(24,14,6,.6)}
 #lkCtl .k{min-width:25px;padding:0 5px;height:25px;box-sizing:border-box;border:1.5px solid #fff;border-radius:4px;font:600 13px/22px var(--f-ui);text-align:center;box-shadow:0 1px 4px rgba(24,14,6,.6);transition:background .08s,color .08s,border-color .08s}
 #lkCtl .k.on{background:#ffd06a;border-color:#ffd06a;color:#2a1d12;text-shadow:none}
 /* names of things, flying out from under the sphere */
-#lkPops b{position:absolute;left:0;top:0;white-space:nowrap;font:400 30px/1 var(--f-display);opacity:0;will-change:transform,opacity}#lkPops b.beast{font-size:40px}
+#lkPops b{position:absolute;left:0;top:0;white-space:nowrap;font:400 20px/1 var(--f-display);opacity:0;will-change:transform,opacity}#lkPops b.beast{font-size:25px}
 /* look at the map */
 #lkMap{transform-origin:100% 0}#lkMap::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 5px #ffd06a;opacity:0}
 #lkMap.look{animation:lkLook 1.1s ease-in-out 4}#lkMap.look::after{animation:lkRing 1.1s ease-in-out 4}
 @keyframes lkLook{50%{transform:scale(1.16)}}@keyframes lkRing{50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){#lkMap.look{animation:none}}
 #lkLoad{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:var(--cream);color:var(--umber);font:italic 400 26px/1.2 var(--f-display);text-align:center;transition:opacity .8s}
-@media (max-width:640px){#lk:has(#lkCard:not([hidden])) #lkFull{bottom:auto;top:var(--t)}#lkTop b{font-size:21px;max-width:44vw}#lkHint{font-size:18px}}
+@media (max-width:640px){#lk:has(#lkCard:not([hidden])) #lkBtns{bottom:auto;top:var(--t)}#lkTop b{font-size:21px;max-width:44vw}#lkHint{font-size:18px;bottom:calc(var(--b) + 54px)}}
 @media (max-height:520px){#lkHint{bottom:var(--b);width:44vw}#lkCard h1{font-size:34px}#lkCard p{font-size:16px;margin-top:4px}}
 </style>
 <div id="lkLoad">Planting the paddock</div>
@@ -45,11 +47,11 @@
   <div id="lkHint" aria-live="polite"></div>
   <div id="lkMap" hidden><canvas id="lkMapC" role="img" aria-label="Map: sheep are white, foxes orange, cows red, horses brown"></canvas></div>
   <div id="lkSay" hidden></div>
-  <button id="lkFull" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="i" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
+  <div id="lkBtns"><button id="lkMute" type="button" aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="o" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.4a8 8 0 0 1 0 11.2"/><path class="i" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button id="lkFull" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="i" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
   <div id="lkPerf" hidden><p id="lkFps">Measuring</p><div id="lkPerfR"></div></div>
   <div id="lkPops" aria-hidden="true"></div>
   <div id="lkCtl" hidden aria-label="Keys"><div><span><b class="k" data-k="w">W</b><b class="k" data-k="a">A</b><b class="k" data-k="s">S</b><b class="k" data-k="d">D</b></span>Roll</div><div><span><b class="k" data-k="arrowup">↑</b><b class="k" data-k="arrowdown">↓</b><b class="k" data-k="arrowleft">←</b><b class="k" data-k="arrowright">→</b></span>Roll and turn (or drag to look)</div><div><span><b class="k" data-k="shift">Shift</b></span>Faster</div><div><span><b class="k" data-k=" ">Space</b></span>Jump</div></div>
   <button id="lkAgain" type="button" hidden>Start again</button>
-  <section id="lkCard" hidden><h1 id="lkH"></h1><p id="lkP"></p><p id="lkP2"></p><p id="lkStart" hidden></p>
+  <section id="lkCard" hidden><h1 id="lkH"></h1><p id="lkP"></p><p id="lkP2"></p><div id="lkStart" hidden><span id="lkKeys"><span class="pad" role="img" aria-label="W A S D"><b class="k up">W</b><b class="k">A</b><b class="k">S</b><b class="k">D</b></span><i>+</i><span class="pad" role="img" aria-label="Arrow keys"><b class="k up">↑</b><b class="k">←</b><b class="k">↓</b><b class="k">→</b></span><i>to start</i></span><span id="lkThumb" hidden>Drag your thumb to start</span></div>
     <div class="row"><button type="button" class="primary" id="lkGo1">Start rolling</button><button type="button" id="lkGo2" hidden>No thanks</button></div></section>
 </div>

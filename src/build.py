@@ -27,6 +27,11 @@ sub(",['noisybush','audio/noisy-bush.mp3']",'')
 sub("else if(dp<9&&started)q.state='flee';","else if(dp<FEAR.r&&started)q.state='flee';")
 sub("if(dp>16){q.state='graze'","if(dp>26){q.state='graze'");sub("const speed=q.state==='flee'?1.8:","const speed=q.state==='flee'?5.6:")
 sub('  for(const k in A.veg)if(A.veg[k].length)billboards(','  clearField(A);for(const k in A.veg)if(A.veg[k].length)billboards(')
+# Mook's song, which is mastered quieter than the old track
+sub("summer:'audio/music-golden-summer.mp3'","summer:'audio/great-southern-friend.mp3'");sub("const MUSIC_VOL=.32;","const MUSIC_VOL=.62;")
+# mute: everything the game plays goes through one volume, and the music through its own
+sub("if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();","if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const g=AC.createGain();g.connect(AC.destination);g.gain.value=window.MUTED?0:1;Object.defineProperty(AC,'destination',{value:g});AC._master=g}")
+sub("const a=new Audio(MUSIC[id]);","const a=new Audio(MUSIC[id]);a.muted=!!window.MUTED;")
 # music drops right down under the whisper
 sub('(talkOrb&&performance.now()<(window._duckUntil||0))||tun.on?.35:1','performance.now()<(window._duckUntil||0)?.22:1')
 sub('want-a.volume)*Math.min(1,dt*1.2)','want-a.volume)*Math.min(1,dt*(want<a.volume?6:1.2))')
@@ -124,6 +129,8 @@ sub("abs(s0/9.-m0*m0),v1=abs(s1/9.-m1*m1),v2=abs(s2/9.-m2*m2),v3=abs(s3/9.-m3*m3
 sub("float a0=v0.r+v0.g+v0.b,a1=v1.r+v1.g+v1.b,a2=v2.r+v2.g+v2.b,a3=v3.r+v3.g+v3.b;","vec4 few=step(w,vec4(1.5))*9.;float a0=v0.r+v0.g+v0.b+few.x,a1=v1.r+v1.g+v1.b+few.y,a2=v2.r+v2.g+v2.b+few.z,a3=v3.r+v3.g+v3.b+few.w;")
 i=h.index('updatePaint();\nenterArea(AREAS[0]);');h=h[:i]+open('lurk.js',encoding='utf8').read()+'</body></html>\n'
 os.makedirs(OUT,exist_ok=True);open(OUT+'index.html','w',encoding='utf8').write(h)
-for f in re.findall(r'src="((?:lib|models)/[^"]+)"',h)+['audio/magpie.mp3','audio/sheep.mp3','audio/kookaburra.mp3','audio/quiet-bush.mp3','audio/whipbird.mp3','audio/music-golden-summer.mp3']:
+for f in re.findall(r'src="((?:lib|models)/[^"]+)"',h)+['audio/magpie.mp3','audio/sheep.mp3','audio/kookaburra.mp3','audio/quiet-bush.mp3','audio/whipbird.mp3']:
     os.makedirs(os.path.dirname(OUT+f),exist_ok=True);shutil.copy(SRC+f,OUT+f)
+shutil.copy('song.mp3',OUT+'audio/great-southern-friend.mp3')
+if os.path.exists(OUT+'audio/music-golden-summer.mp3'):os.remove(OUT+'audio/music-golden-summer.mp3')
 print(len(h),sum(os.path.getsize(os.path.join(d,f)) for d,_,fs in os.walk(OUT) for f in fs))

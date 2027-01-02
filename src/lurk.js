@@ -210,7 +210,7 @@ function tileGround(){const T=A.terrain,g=T.geometry,ix=g.index.array,n=Math.rou
 function cullSheep(){const done=new Set();for(const q of A.allSheep)q.g.traverse(o=>{if(!o.isSkinnedMesh)return;const g=o.geometry;if(!done.has(g)){done.add(g);g.computeBoundingSphere();g.boundingSphere.radius*=2}o.frustumCulled=true})}
 /* animals, and whatever is stuck to the sphere, are marked (alpha 0) so they can be painted with a finer brush than the land */
 let LEAFTAG=null;
-function crisp(o){o.traverse(m=>{if(!m.isMesh)return;for(const x of[].concat(m.material))if(!x.isShaderMaterial&&!x.transparent)x.opacity=0})}
+function crisp(o,v=0){o.traverse(m=>{if(!m.isMesh)return;for(const x of[].concat(m.material))if(!x.isShaderMaterial&&!x.transparent)x.opacity=v})}
 /* ---------- introduced species ---------- */
 /* first time you pick one up, the game tells you what it is */
 const SPECIES={sheep:'Merino sheep',horse:'Horses',cow:'Cattle',fox:'Red fox',wheat:'Wheat',maize:'Maize',thistle:'Scotch thistle',burr:'Bathurst burr',capeweed:'Capeweed',rose:'Roses',hollyhock:'Hollyhocks',foxglove:'Foxgloves',
@@ -228,7 +228,7 @@ function noteStep(){const off=LK.auto||LK.fin||LK.dawn;if(!POPS.length)return;ca
   for(const p of POPS){if(!p.on)continue;const u=(LK.t-p.t0)/(p.beast?1.7:1.35);if(u>=1||off){p.on=false;p.el.style.opacity=0;if(popAt[p.kind]===p)delete popAt[p.kind];continue}
     /* from the near foot of the sphere, down the screen and right up to you, getting bigger the whole way */
     const e=CALM?.25:Math.pow(u,1.7),W=innerWidth,H=innerHeight,x=FOOT.x+p.side*W*lerp(.05,.2,e),y=lerp(FOOT.y+(p.row||0)*H*.035,H*(1.02+Math.abs(p.side)*-.05),e);if(!p.w)p.w=p.el.offsetWidth||1;
-    const sc=Math.min(lerp(.5,p.beast?3.3:2.5,e)*smooth(0,.14,u),W*.86/p.w);p.el.style.opacity=(1-smooth(.6,1,u)).toFixed(3);p.el.style.transform=`translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(3)})`}}
+    const sc=Math.min(lerp(.5,p.beast?2.1:1.8,e)*smooth(0,.14,u),W*.86/p.w);p.el.style.opacity=(1-smooth(.6,1,u)).toFixed(3);p.el.style.transform=`translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(3)})`}}
 
 /* ---------- a nudge for anyone drifting about: says what to go for, with arrows hopping over it, and points out the map ---------- */
 const GOALS=[
@@ -477,7 +477,11 @@ function resetGame(){LK.over=false;LK.hour=16.4;LK.nSheep=LK.cut=LK.big=0;LK.got
   A.allSheep.forEach((q,i)=>{const h=LK.rest[i];q.taken=false;q.g.visible=true;q.sh.visible=true;q.x=h.x;q.z=h.z;q.tx=h.x;q.tz=h.z;q.yaw=h.yaw;q.state='graze';q.timer=Math.random()*5})}
 const _put={};function put(id,t){if(_put[id]!==t){_put[id]=t;$(id).textContent=t}}
 let hintT='';function hint(s){if(s!==hintT){hintT=s;$('lkHint').textContent=s}}
-function lurkKey(k,e){if([' ','arrowup','arrowdown'].includes(k)&&LK.mode!=='title'&&!LK.over)e.preventDefault();return true}
+/* sound on and off: the button bottom right, or M */
+{const b=$('lkMute');const set=v=>{window.MUTED=v;b.classList.toggle('on',v);b.setAttribute('aria-label',v?'Sound on':'Mute');b.title=v?'Sound on (M)':'Mute (M)';if(AC&&AC._master)AC._master.gain.value=v?0:1;for(const k in tracks)tracks[k].muted=v};
+  let v=false;try{v=localStorage.getItem('silver-drover-mute')==='1'}catch(e){}set(v);
+  window.flipMute=()=>{set(!window.MUTED);try{localStorage.setItem('silver-drover-mute',window.MUTED?'1':'0')}catch(e){}};b.onclick=()=>{b.blur();flipMute()}}
+function lurkKey(k,e){if(k==='m'&&!(e&&e.repeat)&&!(e&&(e.ctrlKey||e.metaKey)))flipMute();if([' ','arrowup','arrowdown'].includes(k)&&LK.mode!=='title'&&!LK.over)e.preventDefault();return true}
 /* full screen: the button hides itself where the browser won't allow it (iPhones, some embeds) */
 {const b=$('lkFull'),d=document,el=d.documentElement,cur=()=>d.fullscreenElement||d.webkitFullscreenElement,go=el.requestFullscreen||el.webkitRequestFullscreen;
   b.hidden=!go||!(d.fullscreenEnabled||d.webkitFullscreenEnabled);window.goFull=()=>{if(!b.hidden&&!cur())flip()};
@@ -581,13 +585,38 @@ const passL=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:null},uC:{value:
       float a=uS*kk*smoothstep(0.,.25,e)*(.8+.2*sin(uT*.7)),c=cos(a),n=sin(a);d=mat2(c,-n,n,c)*d;d.x/=uA;uv=uC+d;}
     vec2 b=min(vUv,1.-vUv);uv=mix(vUv,uv,smoothstep(0.,.26,b.x)*smoothstep(0.,.26,b.y));gl_FragColor=texture2D(tDiffuse,clamp(uv,.001,.999));}`});
 /* last step: the painted land, with the animals laid back in from the sharp picture, in small dabs, under the same light and canvas */
-const passC=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:null},tFine:{value:null},tPlain:{value:null},uFine:{value:new THREE.Vector2(2,2)},uDab:{value:1}},vertexShader:POST_VERT,depthTest:false,depthWrite:false,
-  fragmentShader:`precision highp float;uniform sampler2D tDiffuse,tFine,tPlain;uniform vec2 uFine;uniform float uDab;varying vec2 vUv;
-  void main(){vec3 land=texture2D(tDiffuse,vUv).rgb;vec4 f=texture2D(tFine,vUv,-1.);float m=smoothstep(.3,.7,1.-f.a);if(m<.01){gl_FragColor=vec4(land,1.);return;}
-    vec2 px=uDab/uFine;vec3 best=f.rgb;float bv=1e9;for(int k=0;k<4;k++){vec2 d=vec2(k==0||k==3?-1.:1.,k<2?-1.:1.);vec3 a=vec3(0.),s=vec3(0.);float n=0.;
-      for(int j=0;j<2;j++)for(int i=0;i<2;i++){vec4 c=texture2D(tFine,vUv+vec2(float(i),float(j))*d*px,-1.);float w=step(c.a,.6);a+=c.rgb*w;s+=c.rgb*c.rgb*w;n+=w;}
-      if(n>1.5){a/=n;vec3 v=abs(s/n-a*a);float q=v.r+v.g+v.b;if(q<bv){bv=q;best=a;}}}
-    vec3 lit=clamp(land/max(texture2D(tPlain,vUv).rgb,vec3(.04)),.55,1.5);gl_FragColor=vec4(mix(land,best*lit,m),1.);}`});
+const passC=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:null},tFine:{value:null},tPlain:{value:null},uFine:{value:new THREE.Vector2(2,2)},uDab:{value:1},uBall:{value:new THREE.Vector4(0,0,0,0)},uStrokes:{value:1},uCargo:{value:0}},vertexShader:POST_VERT,depthTest:false,depthWrite:false,
+  fragmentShader:`precision highp float;uniform sampler2D tDiffuse,tFine,tPlain;uniform vec2 uFine;uniform float uDab,uStrokes,uCargo;uniform vec4 uBall;varying vec2 vUv;
+  float r1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(r1(i),r1(i+vec2(1.,0.)),f.x),mix(r1(i+vec2(0.,1.)),r1(i+vec2(1.,1.)),f.x),f.y);}
+  float mark(float a){return smoothstep(.3,.6,1.-a);}
+  vec3 lit(vec2 u,vec3 land){return clamp(land/max(texture2D(tPlain,u).rgb,vec3(.04)),.55,1.5);}
+  /* the picture as it stands at one spot: what a loaded brush picks up */
+  vec4 pick(vec2 u){vec3 L=texture2D(tDiffuse,u).rgb;vec4 f=texture2D(tFine,u,-1.);float m=mark(f.a);return vec4(m<.01?L:mix(L,f.rgb*lit(u,L),m),f.a);}
+  /* one coat of brush strokes, laid round the ball and fixed to it. p is in ball radii. gives the stroke's own centre, how solid it is here, and its bristles */
+  vec4 coat(vec2 p,float cell,float seed,float wild){vec2 id0=floor(p/cell);float top=-1.;vec4 o=vec4(0.);
+    for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 id=id0+vec2(float(i),float(j)),s=id+seed;float a=r1(s),b=r1(s+41.3),pr=r1(s+87.1);if(pr<top)continue;
+      vec2 c=(id+.5+(vec2(a,b)-.5)*.7)*cell;float an=atan(c.y,c.x)+1.5708+(r1(s+13.7)-.5)*wild,ca=cos(an),sa=sin(an);vec2 d=p-c,q=vec2(ca*d.x+sa*d.y,-sa*d.x+ca*d.y)/cell;if(abs(q.x)>1.16||abs(q.y)>.52)continue;
+      float rag=vn(vec2(q.x*3.,q.y*16.)+s*7.)-.5,e=max(abs(q.x)/.98+rag*.34,abs(q.y)/(.36+.1*a)+rag*.16);if(e<1.){top=pr;o=vec4(c,1.-smoothstep(.86,1.,e),(vn(vec2(q.x*1.6,q.y*21.)+s*5.)-.5)*.17+(b-.5)*.13+smoothstep(.5,.95,q.y/(.36+.1*a))*.07);}}
+    return o;}
+  void main(){vec3 land=texture2D(tDiffuse,vUv).rgb;vec4 f=texture2D(tFine,vUv,-1.);float m=mark(f.a);vec2 asp=vec2(uFine.x/uFine.y,1.),p=(vUv-uBall.xy)*asp/max(uBall.z,1e-4);float near=uStrokes*step(.001,uBall.z)*(1.-step(1.9,length(p)));
+    if(m<.01&&near<.5){gl_FragColor=vec4(land,1.);return;}
+    vec3 col=land;
+    if(m>=.01){vec2 px=uDab*(1.+near*1.1)/uFine;vec3 best=f.rgb;float bv=1e9;for(int k=0;k<4;k++){vec2 d=vec2(k==0||k==3?-1.:1.,k<2?-1.:1.);vec3 a=vec3(0.),s=vec3(0.);float n=0.;
+        for(int j=0;j<2;j++)for(int i=0;i<2;i++){vec4 c=texture2D(tFine,vUv+vec2(float(i),float(j))*d*px,-1.);float w=step(c.a,.6);a+=c.rgb*w;s+=c.rgb*c.rgb*w;n+=w;}
+        if(n>1.5){a/=n;vec3 v=abs(s/n-a*a);float q=v.r+v.g+v.b;if(q<bv){bv=q;best=a;}}}
+      col=mix(land,best*lit(vUv,land),m);}
+    if(near>.5){vec2 back=uBall.z/asp;float big=max(.19,uBall.w*11.),sm=max(.055,uBall.w*5.);
+      /* the mirror: two coats, broad then narrower */
+      if(length(p)<1.2&&m<.99)for(int n=0;n<2;n++){vec4 s=coat(p,n==0?big:big*.55,n==0?3.:57.,1.7);if(s.z>0.&&length(s.xy)<.97){vec4 c=pick(uBall.xy+s.xy*back);if(c.a>.62&&c.a<.9)col=mix(col,c.rgb*(1.+s.w),s.z*(1.-m)*(n==0?.95:step(.42,r1(s.xy*91.))*.9));}}
+      /* whatever is stuck to it: short fat dabs that break its outline. the face gets finer ones */
+      vec4 s=uCargo>.5?coat(p,sm,19.,2.6):vec4(0.);if(s.z>0.){vec4 c=pick(uBall.xy+s.xy*back);if(c.a<.15)col=mix(col,c.rgb*(1.+s.w*1.35),s.z*.94);}
+      s=m>.2&&f.a>.2&&length(p)<1.1?coat(p,sm*.36,71.,2.2):vec4(0.);if(s.z>0.){vec4 c=pick(uBall.xy+s.xy*back);if(c.a>.2&&c.a<.45&&m>.2)col=mix(col,c.rgb*(1.+s.w*1.2)+abs(s.w)*.12,s.z*.7);}}
+    if(near>.5&&length(p)<1.02){vec2 w=sin(gl_FragCoord.xy*1.05);col*=1.+(w.x*w.y)*.022;}
+    gl_FragColor=vec4(col,1.);}`});
+/* where the ball is in the picture, for the strokes: centre, radius (in screen heights), one pixel in ball radii */
+function ballOnScreen(){const b=passC.uniforms.uBall.value;if(!SET.paint){b.z=0;return}_pa.copy(S.g.position).project(camera);const d=S.g.position.distanceTo(camera.position),R=TUNE.R;if(_pa.z>1||d<R*1.05){b.z=0;return}
+  const k=R/Math.sqrt(d*d-R*R)/(2*Math.tan(camera.fov*Math.PI/360));b.set(_pa.x*.5+.5,_pa.y*.5+.5,k,1/Math.max(1,k*passC.uniforms.uFine.value.y)*passB.uniforms.uDpr.value)}
 /* the 3D bend, and how high it has pushed the ground up at a spot (so the camera stays above it) */
 function bendStep(dt,t){const F=LK.fin;let want=F?(F.p<8.2?TUNE.bendUp:TUNE.bend[0]):LK.mode==='title'?TUNE.bend[0]:lerp(TUNE.bend[0],TUNE.bend[1],bulk());want=Math.min(.9,want*SET.bend);S.bend=S.bend==null?want:lerp(S.bend,want,Math.min(1,dt*(SET.bend?1.5:6)));const a=S.bend<.004?0:S.bend;
   U.uWC.value.copy(S.g.position);U.uWP.value.set(TUNE.R+1+LK.big*.95,a?lerp(7,42,a):0,1.1*a*a,6.5*a);U.uWT.value=t}
@@ -598,9 +627,9 @@ function bulk(){return Math.min(1,LK.stuck.reduce((n,k)=>n+(k.kind==='sheep'||k.
 /* ---------- the loop ---------- */
 const _gp={position:new THREE.Vector3()},camAt=new THREE.Vector3(),camTo=new THREE.Vector3();let camInit=false;
 function lurkSetup(){const V=gsView(),at=(u,v)=>[V.ox+V.fx*u+V.rx*v,V.oz+V.fz*u+V.rz*v],c=at(55,-5);VW={x:V.ox,z:V.oz,yaw:Math.atan2(V.fx,V.fz),at,cx:c[0],cz:c[1]};
-  S=makeSphere();const[x,z]=at(34,4);placeSphere(x,z);tidySheep();cullSheep();for(const q of A.allSheep)crisp(q.g);crisp(S.face);tileGround();makeWheat();makePlants();setupHorses();setupQuads();makeFlies();makeTrail();makeBits();makeArrows();LK.rest=A.allSheep.map(q=>({x:q.x,z:q.z,yaw:q.yaw}));P.yaw=VW.yaw+Math.PI;P.pitch=-.04;dayFrozen=true;dayHour=16.4;applySet();
+  S=makeSphere();const[x,z]=at(34,4);placeSphere(x,z);tidySheep();cullSheep();for(const q of A.allSheep)crisp(q.g);crisp(S.face,.3);tileGround();makeWheat();makePlants();setupHorses();setupQuads();makeFlies();makeTrail();makeBits();makeArrows();LK.rest=A.allSheep.map(q=>({x:q.x,z:q.z,yaw:q.yaw}));P.yaw=VW.yaw+Math.PI;P.pitch=-.04;dayFrozen=true;dayHour=16.4;applySet();
   applyLight(dayLight(dayHour));sphereCube(6);
-  card('Let’s Roll!','You are a mirror ball. Collecting.','Get what you can before dark.','');$('lkGo1').hidden=true;$('lkStart').hidden=false;$('lkStart').textContent=COARSE?'Drag your thumb to start':'WASD Keys to start';$('lkSay').textContent=LINES.crack;sayT=1e9;
+  card('Let’s Roll!','You are a mirror ball. Collecting.','Get what you can before dark.','');$('lkGo1').hidden=true;$('lkStart').hidden=false;$('lkKeys').hidden=COARSE;$('lkThumb').hidden=!COARSE;$('lkSay').textContent=LINES.crack;sayT=1e9;
   $('lkLoad').style.opacity=0;setTimeout(()=>$('lkLoad').remove(),900)}
 let simT=0;
 function lurkFrame(fixed){const raw=fixed||clock.getDelta(),dt=Math.min(raw,.05),t=simT+=dt;U.uTime.value=t;tick++;LK.t=t;
@@ -629,13 +658,13 @@ function lurkFrame(fixed){const raw=fixed||clock.getDelta(),dt=Math.min(raw,.05)
   const v=_v3.set(S.g.position.x,S.g.position.y,S.g.position.z),dd=v.distanceTo(camera.position);v.project(camera);const lu=passL.uniforms;let src=rt.texture;
   if((S.bend||0)>.004&&v.z<1&&dd>TUNE.R*1.5){lu.uC.value.set(v.x*.5+.5,v.y*.5+.5);lu.uR.value=TUNE.R/Math.sqrt(dd*dd-25)/Math.tan(camera.fov*Math.PI/360)*.5;lu.uA.value=camera.aspect;{const a=S.bend||0;lu.uW.value=lerp(.4,2.2,a);lu.uK.value=.6*a;lu.uS.value=.5*a;lu.uT.value=t;S.legs=lerp(S.legs||0,LK.stuck.length?1:0,Math.min(1,dt*3));lu.uI.value=(.08+.2*LK.big)*S.legs}timed('distortion',()=>runPass(passL,rt.texture,rtW));src=rtW.texture}else if(GT.L[GT.want]==='distortion'){GT.ms.distortion=0;GT.want=(GT.want+1)%GT.L.length}
   if(tick%30===1)brush();
-  timed('painting',()=>{const plain=SET.paint?rt2.texture:src,c=passC.uniforms;if(SET.paint)runPass(passA,src,rt2);runPass(passB,plain,rt3);renderer.getDrawingBufferSize(c.uFine.value);c.uDab.value=Math.max(.8,c.uFine.value.y/820);c.tFine.value=src;c.tPlain.value=plain;runPass(passC,rt3.texture,null)})}
+  timed('painting',()=>{const plain=SET.paint?rt2.texture:src,c=passC.uniforms;if(SET.paint)runPass(passA,src,rt2);runPass(passB,plain,rt3);renderer.getDrawingBufferSize(c.uFine.value);c.uDab.value=Math.max(.8,c.uFine.value.y/820);c.tFine.value=src;c.tPlain.value=plain;ballOnScreen();c.uCargo.value=LK.stuck.length?1:0;runPass(passC,rt3.texture,null)})}
 function frameLoop(){if(!(window.DBG&&DBG.pause))try{const a=performance.now();lurkFrame();GT.cpu+=(performance.now()-a-GT.cpu)*.06}catch(e){reportErr(e,'main loop')}requestAnimationFrame(frameLoop)}
 updatePaint();
 /* brush size follows the size of the picture, so a big laptop screen isn't painted with a tiny brush */
 function brush(){const v=BASE;passA.uniforms.uRad.value=1.6*clamp(Math.sqrt(v.x*v.y)/720,1,1.9)}
 brush();
 setTimeout(()=>{try{enterArea(AREAS[0]);lurkSetup();requestAnimationFrame(frameLoop)}catch(e){reportErr(e,'start');$('lkLoad').textContent='The paddock would not load: '+e.message}},80);
-if(/[?&]debug/.test(location.search))window.DBG={GT,CO,GOALS,POPS,showGot,applyRes,BASE,get HQ(){return HQ},set HQ(v){HQ=v},thump,speedStep,get RQ(){return RQ},startDawn,AU,U,TILES,TR,LK,SET,applySet,renderer,scene,shadowPass,sphereCube,passes:{passA,passB,passL},runPass,rt,rt2,rtW,A,get insts(){return[CROPS,WH]},pause:false,draw:false,sim(n,f){for(let i=0;i<n;i++){f&&f(i);lurkFrame(1/30)}},shot(){S.legs=LK.stuck.length?1:0;S.bend=LK.fin?S.bend:lerp(TUNE.bend[0],TUNE.bend[1],bulk());sphereCube(6);DBG.draw=true;brush();tick=3;lurkFrame(1/60);tick=4;lurkFrame(1/60);DBG.draw=false},keys,camera,TUNE,P,get S(){return S},get WH(){return WH},startFinale,get CROPS(){return CROPS},uvAt,get A(){return A},get VW(){return VW},begin,placeSphere,get fps(){return fps},get q(){return quality}};
+if(/[?&]debug/.test(location.search))window.DBG={GT,passC,snd:()=>[AC&&AC._master.gain.value,tracks.summer],CO,GOALS,POPS,showGot,applyRes,BASE,get HQ(){return HQ},set HQ(v){HQ=v},thump,speedStep,get RQ(){return RQ},startDawn,AU,U,TILES,TR,LK,SET,applySet,renderer,scene,shadowPass,sphereCube,passes:{passA,passB,passL},runPass,rt,rt2,rtW,A,get insts(){return[CROPS,WH]},pause:false,draw:false,sim(n,f){for(let i=0;i<n;i++){f&&f(i);lurkFrame(1/30)}},shot(){S.legs=LK.stuck.length?1:0;S.bend=LK.fin?S.bend:lerp(TUNE.bend[0],TUNE.bend[1],bulk());sphereCube(6);DBG.draw=true;brush();tick=3;lurkFrame(1/60);tick=4;lurkFrame(1/60);DBG.draw=false},keys,camera,TUNE,P,get S(){return S},get WH(){return WH},startFinale,get CROPS(){return CROPS},uvAt,get A(){return A},get VW(){return VW},begin,placeSphere,get fps(){return fps},get q(){return quality}};
 })();
 </script>

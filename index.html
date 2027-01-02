@@ -413,7 +413,8 @@ kbd{font:600 11px var(--f-ui);background:#e6d7b8;border:1px solid #c7b18a;border
 #lkTop b{display:block;font:400 24px/1.05 var(--f-display)}
 #lkTop #lkScore{display:block;font:400 25px/1.1 var(--f-display)}#lkTop span{font-size:14px;font-variant-numeric:tabular-nums}
 #lkMore{display:block}#lkTop #lkTime{display:block;font:400 40px/1 var(--f-display);margin-bottom:4px}
-#lk #lkFull{position:absolute;right:max(8px,env(safe-area-inset-right,0px));bottom:var(--b);width:46px;height:46px;padding:11px;filter:drop-shadow(0 1px 2px rgba(24,14,6,.9)) drop-shadow(0 0 6px rgba(24,14,6,.6))}#lk #lkFull[hidden]{display:none}#lkFull svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#lkFull .i{display:none}#lkFull.on .i{display:inline}#lkFull.on .o{display:none}
+#lkBtns{position:absolute;right:max(8px,env(safe-area-inset-right,0px));bottom:var(--b);display:flex;gap:4px}
+#lk #lkFull,#lk #lkMute{width:46px;height:46px;padding:11px;filter:drop-shadow(0 1px 2px rgba(24,14,6,.9)) drop-shadow(0 0 6px rgba(24,14,6,.6))}#lk #lkFull[hidden]{display:none}#lkFull svg,#lkMute svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#lkFull .i,#lkMute .i{display:none}#lkMute.on .o{display:none}#lkMute.on .i{display:block}#lkFull.on .i{display:inline}#lkFull.on .o{display:none}
 #lkHint{position:absolute;left:50%;bottom:calc(var(--b) + 34px);transform:translateX(-50%);width:min(86vw,560px);text-align:center;font:400 clamp(21px,2.6vw,29px)/1.2 var(--f-display);text-wrap:balance;color:#fff;text-shadow:var(--sh)}
 #lkMap{position:absolute;right:12px;top:var(--t);width:clamp(140px,40vw,210px);aspect-ratio:1;border-radius:50%;overflow:hidden}
 #lkMapC{width:100%;height:100%;display:block}
@@ -429,17 +430,18 @@ kbd{font:600 11px var(--f-ui);background:#e6d7b8;border:1px solid #c7b18a;border
 #lk #lkAgain{position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(var(--b) + 56px)}
 #lkCtl{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:var(--b);font:400 16px/1.2 var(--f-display)}
 #lkCtl div{display:flex;align-items:center;gap:12px;margin-top:8px}#lkCtl span{display:flex;gap:4px}
+#lkKeys{display:flex;align-items:center;justify-content:center;gap:16px}#lkStart .pad{display:grid;grid-template-columns:repeat(3,34px);gap:5px}#lkStart .up{grid-column:2}#lkStart .k:not(.up):nth-child(2){grid-column:1}#lk #lkStart .k{width:34px;height:34px;box-sizing:border-box;border:1.5px solid #fff;border-radius:5px;font:600 17px/31px var(--f-ui);box-shadow:0 1px 4px rgba(24,14,6,.6)}
 #lkCtl .k{min-width:25px;padding:0 5px;height:25px;box-sizing:border-box;border:1.5px solid #fff;border-radius:4px;font:600 13px/22px var(--f-ui);text-align:center;box-shadow:0 1px 4px rgba(24,14,6,.6);transition:background .08s,color .08s,border-color .08s}
 #lkCtl .k.on{background:#ffd06a;border-color:#ffd06a;color:#2a1d12;text-shadow:none}
 /* names of things, flying out from under the sphere */
-#lkPops b{position:absolute;left:0;top:0;white-space:nowrap;font:400 30px/1 var(--f-display);opacity:0;will-change:transform,opacity}#lkPops b.beast{font-size:40px}
+#lkPops b{position:absolute;left:0;top:0;white-space:nowrap;font:400 20px/1 var(--f-display);opacity:0;will-change:transform,opacity}#lkPops b.beast{font-size:25px}
 /* look at the map */
 #lkMap{transform-origin:100% 0}#lkMap::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 5px #ffd06a;opacity:0}
 #lkMap.look{animation:lkLook 1.1s ease-in-out 4}#lkMap.look::after{animation:lkRing 1.1s ease-in-out 4}
 @keyframes lkLook{50%{transform:scale(1.16)}}@keyframes lkRing{50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){#lkMap.look{animation:none}}
 #lkLoad{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:var(--cream);color:var(--umber);font:italic 400 26px/1.2 var(--f-display);text-align:center;transition:opacity .8s}
-@media (max-width:640px){#lk:has(#lkCard:not([hidden])) #lkFull{bottom:auto;top:var(--t)}#lkTop b{font-size:21px;max-width:44vw}#lkHint{font-size:18px}}
+@media (max-width:640px){#lk:has(#lkCard:not([hidden])) #lkBtns{bottom:auto;top:var(--t)}#lkTop b{font-size:21px;max-width:44vw}#lkHint{font-size:18px;bottom:calc(var(--b) + 54px)}}
 @media (max-height:520px){#lkHint{bottom:var(--b);width:44vw}#lkCard h1{font-size:34px}#lkCard p{font-size:16px;margin-top:4px}}
 </style>
 <div id="lkLoad">Planting the paddock</div>
@@ -448,12 +450,12 @@ kbd{font:600 11px var(--f-ui);background:#e6d7b8;border:1px solid #c7b18a;border
   <div id="lkHint" aria-live="polite"></div>
   <div id="lkMap" hidden><canvas id="lkMapC" role="img" aria-label="Map: sheep are white, foxes orange, cows red, horses brown"></canvas></div>
   <div id="lkSay" hidden></div>
-  <button id="lkFull" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="i" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
+  <div id="lkBtns"><button id="lkMute" type="button" aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="o" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.4a8 8 0 0 1 0 11.2"/><path class="i" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button id="lkFull" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="i" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button></div>
   <div id="lkPerf" hidden><p id="lkFps">Measuring</p><div id="lkPerfR"></div></div>
   <div id="lkPops" aria-hidden="true"></div>
   <div id="lkCtl" hidden aria-label="Keys"><div><span><b class="k" data-k="w">W</b><b class="k" data-k="a">A</b><b class="k" data-k="s">S</b><b class="k" data-k="d">D</b></span>Roll</div><div><span><b class="k" data-k="arrowup">↑</b><b class="k" data-k="arrowdown">↓</b><b class="k" data-k="arrowleft">←</b><b class="k" data-k="arrowright">→</b></span>Roll and turn (or drag to look)</div><div><span><b class="k" data-k="shift">Shift</b></span>Faster</div><div><span><b class="k" data-k=" ">Space</b></span>Jump</div></div>
   <button id="lkAgain" type="button" hidden>Start again</button>
-  <section id="lkCard" hidden><h1 id="lkH"></h1><p id="lkP"></p><p id="lkP2"></p><p id="lkStart" hidden></p>
+  <section id="lkCard" hidden><h1 id="lkH"></h1><p id="lkP"></p><p id="lkP2"></p><div id="lkStart" hidden><span id="lkKeys"><span class="pad" role="img" aria-label="W A S D"><b class="k up">W</b><b class="k">A</b><b class="k">S</b><b class="k">D</b></span><i>+</i><span class="pad" role="img" aria-label="Arrow keys"><b class="k up">↑</b><b class="k">←</b><b class="k">↓</b><b class="k">→</b></span><i>to start</i></span><span id="lkThumb" hidden>Drag your thumb to start</span></div>
     <div class="row"><button type="button" class="primary" id="lkGo1">Start rolling</button><button type="button" id="lkGo2" hidden>No thanks</button></div></section>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -2339,7 +2341,7 @@ function cockatooCall(vol,pan){if(SND.calls){if(vol>.005)playClip(SND.calls,{dur
 
 /* ================= talking to spheres ================= */
 let talkOrb=null,AC=null;
-function audio(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
+function audio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const g=AC.createGain();g.connect(AC.destination);g.gain.value=window.MUTED?0:1;Object.defineProperty(AC,'destination',{value:g});AC._master=g}if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
 function closePoemCard(){if(!$('card').hidden)$('card').hidden=true}
 document.addEventListener('pointerdown',e=>{if(e.target===canvas)return;if(!$('card').contains(e.target))closePoemCard();if(!$('talk').contains(e.target)&&!$('talk').hidden)endTalk()},true);
 /* ---------- game controller (Xbox, PlayStation, Switch Pro and the like) ---------- */
@@ -2849,10 +2851,10 @@ function copyLayout(){const data=JSON.stringify(LAYOUT,null,1);const fb=()=>{$('
   $('mapCentre').onclick=()=>{mapView.cx=P.x;mapView.cz=P.z};window.addEventListener('resize',()=>{if(mapOpen)mapResize()})})();
 
 /* ================= a song for each land, on loop ================= */
-const MUSIC={summer:'audio/music-golden-summer.mp3',bailed:'audio/music-bailed-up.mp3',pioneer:'audio/music-pioneer.mp3',macintyre:'audio/music-macintyre.mp3'};
+const MUSIC={summer:'audio/great-southern-friend.mp3',bailed:'audio/music-bailed-up.mp3',pioneer:'audio/music-pioneer.mp3',macintyre:'audio/music-macintyre.mp3'};
 let musicOn=true;
-const tracks={};let trackNow=null;const MUSIC_VOL=.32;
-function musicFor(id){if(!tracks[id]&&MUSIC[id]){const a=new Audio(MUSIC[id]);a.loop=true;a.preload='auto';a.volume=0;tracks[id]=a}return tracks[id]}
+const tracks={};let trackNow=null;const MUSIC_VOL=.62;
+function musicFor(id){if(!tracks[id]&&MUSIC[id]){const a=new Audio(MUSIC[id]);a.muted=!!window.MUTED;a.loop=true;a.preload='auto';a.volume=0;tracks[id]=a}return tracks[id]}
 function musicTo(id){trackNow=id;if(musicOn&&started){const a=musicFor(id);if(a&&a.paused){const p=a.play();if(p&&p.catch)p.catch(()=>{})}}}
 function musicStep(dt){const duck=performance.now()<(window._duckUntil||0)?.22:1;
   for(const id in tracks){const a=tracks[id],want=musicOn&&id===trackNow?MUSIC_VOL*duck:0,v=a.volume+(want-a.volume)*Math.min(1,dt*(want<a.volume?6:1.2));a.volume=Math.max(0,Math.min(1,v));
@@ -3163,7 +3165,7 @@ function tileGround(){const T=A.terrain,g=T.geometry,ix=g.index.array,n=Math.rou
 function cullSheep(){const done=new Set();for(const q of A.allSheep)q.g.traverse(o=>{if(!o.isSkinnedMesh)return;const g=o.geometry;if(!done.has(g)){done.add(g);g.computeBoundingSphere();g.boundingSphere.radius*=2}o.frustumCulled=true})}
 /* animals, and whatever is stuck to the sphere, are marked (alpha 0) so they can be painted with a finer brush than the land */
 let LEAFTAG=null;
-function crisp(o){o.traverse(m=>{if(!m.isMesh)return;for(const x of[].concat(m.material))if(!x.isShaderMaterial&&!x.transparent)x.opacity=0})}
+function crisp(o,v=0){o.traverse(m=>{if(!m.isMesh)return;for(const x of[].concat(m.material))if(!x.isShaderMaterial&&!x.transparent)x.opacity=v})}
 /* ---------- introduced species ---------- */
 /* first time you pick one up, the game tells you what it is */
 const SPECIES={sheep:'Merino sheep',horse:'Horses',cow:'Cattle',fox:'Red fox',wheat:'Wheat',maize:'Maize',thistle:'Scotch thistle',burr:'Bathurst burr',capeweed:'Capeweed',rose:'Roses',hollyhock:'Hollyhocks',foxglove:'Foxgloves',
@@ -3181,7 +3183,7 @@ function noteStep(){const off=LK.auto||LK.fin||LK.dawn;if(!POPS.length)return;ca
   for(const p of POPS){if(!p.on)continue;const u=(LK.t-p.t0)/(p.beast?1.7:1.35);if(u>=1||off){p.on=false;p.el.style.opacity=0;if(popAt[p.kind]===p)delete popAt[p.kind];continue}
     /* from the near foot of the sphere, down the screen and right up to you, getting bigger the whole way */
     const e=CALM?.25:Math.pow(u,1.7),W=innerWidth,H=innerHeight,x=FOOT.x+p.side*W*lerp(.05,.2,e),y=lerp(FOOT.y+(p.row||0)*H*.035,H*(1.02+Math.abs(p.side)*-.05),e);if(!p.w)p.w=p.el.offsetWidth||1;
-    const sc=Math.min(lerp(.5,p.beast?3.3:2.5,e)*smooth(0,.14,u),W*.86/p.w);p.el.style.opacity=(1-smooth(.6,1,u)).toFixed(3);p.el.style.transform=`translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(3)})`}}
+    const sc=Math.min(lerp(.5,p.beast?2.1:1.8,e)*smooth(0,.14,u),W*.86/p.w);p.el.style.opacity=(1-smooth(.6,1,u)).toFixed(3);p.el.style.transform=`translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(3)})`}}
 
 /* ---------- a nudge for anyone drifting about: says what to go for, with arrows hopping over it, and points out the map ---------- */
 const GOALS=[
@@ -3430,7 +3432,11 @@ function resetGame(){LK.over=false;LK.hour=16.4;LK.nSheep=LK.cut=LK.big=0;LK.got
   A.allSheep.forEach((q,i)=>{const h=LK.rest[i];q.taken=false;q.g.visible=true;q.sh.visible=true;q.x=h.x;q.z=h.z;q.tx=h.x;q.tz=h.z;q.yaw=h.yaw;q.state='graze';q.timer=Math.random()*5})}
 const _put={};function put(id,t){if(_put[id]!==t){_put[id]=t;$(id).textContent=t}}
 let hintT='';function hint(s){if(s!==hintT){hintT=s;$('lkHint').textContent=s}}
-function lurkKey(k,e){if([' ','arrowup','arrowdown'].includes(k)&&LK.mode!=='title'&&!LK.over)e.preventDefault();return true}
+/* sound on and off: the button bottom right, or M */
+{const b=$('lkMute');const set=v=>{window.MUTED=v;b.classList.toggle('on',v);b.setAttribute('aria-label',v?'Sound on':'Mute');b.title=v?'Sound on (M)':'Mute (M)';if(AC&&AC._master)AC._master.gain.value=v?0:1;for(const k in tracks)tracks[k].muted=v};
+  let v=false;try{v=localStorage.getItem('silver-drover-mute')==='1'}catch(e){}set(v);
+  window.flipMute=()=>{set(!window.MUTED);try{localStorage.setItem('silver-drover-mute',window.MUTED?'1':'0')}catch(e){}};b.onclick=()=>{b.blur();flipMute()}}
+function lurkKey(k,e){if(k==='m'&&!(e&&e.repeat)&&!(e&&(e.ctrlKey||e.metaKey)))flipMute();if([' ','arrowup','arrowdown'].includes(k)&&LK.mode!=='title'&&!LK.over)e.preventDefault();return true}
 /* full screen: the button hides itself where the browser won't allow it (iPhones, some embeds) */
 {const b=$('lkFull'),d=document,el=d.documentElement,cur=()=>d.fullscreenElement||d.webkitFullscreenElement,go=el.requestFullscreen||el.webkitRequestFullscreen;
   b.hidden=!go||!(d.fullscreenEnabled||d.webkitFullscreenEnabled);window.goFull=()=>{if(!b.hidden&&!cur())flip()};
@@ -3534,13 +3540,38 @@ const passL=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:null},uC:{value:
       float a=uS*kk*smoothstep(0.,.25,e)*(.8+.2*sin(uT*.7)),c=cos(a),n=sin(a);d=mat2(c,-n,n,c)*d;d.x/=uA;uv=uC+d;}
     vec2 b=min(vUv,1.-vUv);uv=mix(vUv,uv,smoothstep(0.,.26,b.x)*smoothstep(0.,.26,b.y));gl_FragColor=texture2D(tDiffuse,clamp(uv,.001,.999));}`});
 /* last step: the painted land, with the animals laid back in from the sharp picture, in small dabs, under the same light and canvas */
-const passC=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:null},tFine:{value:null},tPlain:{value:null},uFine:{value:new THREE.Vector2(2,2)},uDab:{value:1}},vertexShader:POST_VERT,depthTest:false,depthWrite:false,
-  fragmentShader:`precision highp float;uniform sampler2D tDiffuse,tFine,tPlain;uniform vec2 uFine;uniform float uDab;varying vec2 vUv;
-  void main(){vec3 land=texture2D(tDiffuse,vUv).rgb;vec4 f=texture2D(tFine,vUv,-1.);float m=smoothstep(.3,.7,1.-f.a);if(m<.01){gl_FragColor=vec4(land,1.);return;}
-    vec2 px=uDab/uFine;vec3 best=f.rgb;float bv=1e9;for(int k=0;k<4;k++){vec2 d=vec2(k==0||k==3?-1.:1.,k<2?-1.:1.);vec3 a=vec3(0.),s=vec3(0.);float n=0.;
-      for(int j=0;j<2;j++)for(int i=0;i<2;i++){vec4 c=texture2D(tFine,vUv+vec2(float(i),float(j))*d*px,-1.);float w=step(c.a,.6);a+=c.rgb*w;s+=c.rgb*c.rgb*w;n+=w;}
-      if(n>1.5){a/=n;vec3 v=abs(s/n-a*a);float q=v.r+v.g+v.b;if(q<bv){bv=q;best=a;}}}
-    vec3 lit=clamp(land/max(texture2D(tPlain,vUv).rgb,vec3(.04)),.55,1.5);gl_FragColor=vec4(mix(land,best*lit,m),1.);}`});
+const passC=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:null},tFine:{value:null},tPlain:{value:null},uFine:{value:new THREE.Vector2(2,2)},uDab:{value:1},uBall:{value:new THREE.Vector4(0,0,0,0)},uStrokes:{value:1},uCargo:{value:0}},vertexShader:POST_VERT,depthTest:false,depthWrite:false,
+  fragmentShader:`precision highp float;uniform sampler2D tDiffuse,tFine,tPlain;uniform vec2 uFine;uniform float uDab,uStrokes,uCargo;uniform vec4 uBall;varying vec2 vUv;
+  float r1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(r1(i),r1(i+vec2(1.,0.)),f.x),mix(r1(i+vec2(0.,1.)),r1(i+vec2(1.,1.)),f.x),f.y);}
+  float mark(float a){return smoothstep(.3,.6,1.-a);}
+  vec3 lit(vec2 u,vec3 land){return clamp(land/max(texture2D(tPlain,u).rgb,vec3(.04)),.55,1.5);}
+  /* the picture as it stands at one spot: what a loaded brush picks up */
+  vec4 pick(vec2 u){vec3 L=texture2D(tDiffuse,u).rgb;vec4 f=texture2D(tFine,u,-1.);float m=mark(f.a);return vec4(m<.01?L:mix(L,f.rgb*lit(u,L),m),f.a);}
+  /* one coat of brush strokes, laid round the ball and fixed to it. p is in ball radii. gives the stroke's own centre, how solid it is here, and its bristles */
+  vec4 coat(vec2 p,float cell,float seed,float wild){vec2 id0=floor(p/cell);float top=-1.;vec4 o=vec4(0.);
+    for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 id=id0+vec2(float(i),float(j)),s=id+seed;float a=r1(s),b=r1(s+41.3),pr=r1(s+87.1);if(pr<top)continue;
+      vec2 c=(id+.5+(vec2(a,b)-.5)*.7)*cell;float an=atan(c.y,c.x)+1.5708+(r1(s+13.7)-.5)*wild,ca=cos(an),sa=sin(an);vec2 d=p-c,q=vec2(ca*d.x+sa*d.y,-sa*d.x+ca*d.y)/cell;if(abs(q.x)>1.16||abs(q.y)>.52)continue;
+      float rag=vn(vec2(q.x*3.,q.y*16.)+s*7.)-.5,e=max(abs(q.x)/.98+rag*.34,abs(q.y)/(.36+.1*a)+rag*.16);if(e<1.){top=pr;o=vec4(c,1.-smoothstep(.86,1.,e),(vn(vec2(q.x*1.6,q.y*21.)+s*5.)-.5)*.17+(b-.5)*.13+smoothstep(.5,.95,q.y/(.36+.1*a))*.07);}}
+    return o;}
+  void main(){vec3 land=texture2D(tDiffuse,vUv).rgb;vec4 f=texture2D(tFine,vUv,-1.);float m=mark(f.a);vec2 asp=vec2(uFine.x/uFine.y,1.),p=(vUv-uBall.xy)*asp/max(uBall.z,1e-4);float near=uStrokes*step(.001,uBall.z)*(1.-step(1.9,length(p)));
+    if(m<.01&&near<.5){gl_FragColor=vec4(land,1.);return;}
+    vec3 col=land;
+    if(m>=.01){vec2 px=uDab*(1.+near*1.1)/uFine;vec3 best=f.rgb;float bv=1e9;for(int k=0;k<4;k++){vec2 d=vec2(k==0||k==3?-1.:1.,k<2?-1.:1.);vec3 a=vec3(0.),s=vec3(0.);float n=0.;
+        for(int j=0;j<2;j++)for(int i=0;i<2;i++){vec4 c=texture2D(tFine,vUv+vec2(float(i),float(j))*d*px,-1.);float w=step(c.a,.6);a+=c.rgb*w;s+=c.rgb*c.rgb*w;n+=w;}
+        if(n>1.5){a/=n;vec3 v=abs(s/n-a*a);float q=v.r+v.g+v.b;if(q<bv){bv=q;best=a;}}}
+      col=mix(land,best*lit(vUv,land),m);}
+    if(near>.5){vec2 back=uBall.z/asp;float big=max(.19,uBall.w*11.),sm=max(.055,uBall.w*5.);
+      /* the mirror: two coats, broad then narrower */
+      if(length(p)<1.2&&m<.99)for(int n=0;n<2;n++){vec4 s=coat(p,n==0?big:big*.55,n==0?3.:57.,1.7);if(s.z>0.&&length(s.xy)<.97){vec4 c=pick(uBall.xy+s.xy*back);if(c.a>.62&&c.a<.9)col=mix(col,c.rgb*(1.+s.w),s.z*(1.-m)*(n==0?.95:step(.42,r1(s.xy*91.))*.9));}}
+      /* whatever is stuck to it: short fat dabs that break its outline. the face gets finer ones */
+      vec4 s=uCargo>.5?coat(p,sm,19.,2.6):vec4(0.);if(s.z>0.){vec4 c=pick(uBall.xy+s.xy*back);if(c.a<.15)col=mix(col,c.rgb*(1.+s.w*1.35),s.z*.94);}
+      s=m>.2&&f.a>.2&&length(p)<1.1?coat(p,sm*.36,71.,2.2):vec4(0.);if(s.z>0.){vec4 c=pick(uBall.xy+s.xy*back);if(c.a>.2&&c.a<.45&&m>.2)col=mix(col,c.rgb*(1.+s.w*1.2)+abs(s.w)*.12,s.z*.7);}}
+    if(near>.5&&length(p)<1.02){vec2 w=sin(gl_FragCoord.xy*1.05);col*=1.+(w.x*w.y)*.022;}
+    gl_FragColor=vec4(col,1.);}`});
+/* where the ball is in the picture, for the strokes: centre, radius (in screen heights), one pixel in ball radii */
+function ballOnScreen(){const b=passC.uniforms.uBall.value;if(!SET.paint){b.z=0;return}_pa.copy(S.g.position).project(camera);const d=S.g.position.distanceTo(camera.position),R=TUNE.R;if(_pa.z>1||d<R*1.05){b.z=0;return}
+  const k=R/Math.sqrt(d*d-R*R)/(2*Math.tan(camera.fov*Math.PI/360));b.set(_pa.x*.5+.5,_pa.y*.5+.5,k,1/Math.max(1,k*passC.uniforms.uFine.value.y)*passB.uniforms.uDpr.value)}
 /* the 3D bend, and how high it has pushed the ground up at a spot (so the camera stays above it) */
 function bendStep(dt,t){const F=LK.fin;let want=F?(F.p<8.2?TUNE.bendUp:TUNE.bend[0]):LK.mode==='title'?TUNE.bend[0]:lerp(TUNE.bend[0],TUNE.bend[1],bulk());want=Math.min(.9,want*SET.bend);S.bend=S.bend==null?want:lerp(S.bend,want,Math.min(1,dt*(SET.bend?1.5:6)));const a=S.bend<.004?0:S.bend;
   U.uWC.value.copy(S.g.position);U.uWP.value.set(TUNE.R+1+LK.big*.95,a?lerp(7,42,a):0,1.1*a*a,6.5*a);U.uWT.value=t}
@@ -3551,9 +3582,9 @@ function bulk(){return Math.min(1,LK.stuck.reduce((n,k)=>n+(k.kind==='sheep'||k.
 /* ---------- the loop ---------- */
 const _gp={position:new THREE.Vector3()},camAt=new THREE.Vector3(),camTo=new THREE.Vector3();let camInit=false;
 function lurkSetup(){const V=gsView(),at=(u,v)=>[V.ox+V.fx*u+V.rx*v,V.oz+V.fz*u+V.rz*v],c=at(55,-5);VW={x:V.ox,z:V.oz,yaw:Math.atan2(V.fx,V.fz),at,cx:c[0],cz:c[1]};
-  S=makeSphere();const[x,z]=at(34,4);placeSphere(x,z);tidySheep();cullSheep();for(const q of A.allSheep)crisp(q.g);crisp(S.face);tileGround();makeWheat();makePlants();setupHorses();setupQuads();makeFlies();makeTrail();makeBits();makeArrows();LK.rest=A.allSheep.map(q=>({x:q.x,z:q.z,yaw:q.yaw}));P.yaw=VW.yaw+Math.PI;P.pitch=-.04;dayFrozen=true;dayHour=16.4;applySet();
+  S=makeSphere();const[x,z]=at(34,4);placeSphere(x,z);tidySheep();cullSheep();for(const q of A.allSheep)crisp(q.g);crisp(S.face,.3);tileGround();makeWheat();makePlants();setupHorses();setupQuads();makeFlies();makeTrail();makeBits();makeArrows();LK.rest=A.allSheep.map(q=>({x:q.x,z:q.z,yaw:q.yaw}));P.yaw=VW.yaw+Math.PI;P.pitch=-.04;dayFrozen=true;dayHour=16.4;applySet();
   applyLight(dayLight(dayHour));sphereCube(6);
-  card('Let’s Roll!','You are a mirror ball. Collecting.','Get what you can before dark.','');$('lkGo1').hidden=true;$('lkStart').hidden=false;$('lkStart').textContent=COARSE?'Drag your thumb to start':'WASD Keys to start';$('lkSay').textContent=LINES.crack;sayT=1e9;
+  card('Let’s Roll!','You are a mirror ball. Collecting.','Get what you can before dark.','');$('lkGo1').hidden=true;$('lkStart').hidden=false;$('lkKeys').hidden=COARSE;$('lkThumb').hidden=!COARSE;$('lkSay').textContent=LINES.crack;sayT=1e9;
   $('lkLoad').style.opacity=0;setTimeout(()=>$('lkLoad').remove(),900)}
 let simT=0;
 function lurkFrame(fixed){const raw=fixed||clock.getDelta(),dt=Math.min(raw,.05),t=simT+=dt;U.uTime.value=t;tick++;LK.t=t;
@@ -3582,14 +3613,14 @@ function lurkFrame(fixed){const raw=fixed||clock.getDelta(),dt=Math.min(raw,.05)
   const v=_v3.set(S.g.position.x,S.g.position.y,S.g.position.z),dd=v.distanceTo(camera.position);v.project(camera);const lu=passL.uniforms;let src=rt.texture;
   if((S.bend||0)>.004&&v.z<1&&dd>TUNE.R*1.5){lu.uC.value.set(v.x*.5+.5,v.y*.5+.5);lu.uR.value=TUNE.R/Math.sqrt(dd*dd-25)/Math.tan(camera.fov*Math.PI/360)*.5;lu.uA.value=camera.aspect;{const a=S.bend||0;lu.uW.value=lerp(.4,2.2,a);lu.uK.value=.6*a;lu.uS.value=.5*a;lu.uT.value=t;S.legs=lerp(S.legs||0,LK.stuck.length?1:0,Math.min(1,dt*3));lu.uI.value=(.08+.2*LK.big)*S.legs}timed('distortion',()=>runPass(passL,rt.texture,rtW));src=rtW.texture}else if(GT.L[GT.want]==='distortion'){GT.ms.distortion=0;GT.want=(GT.want+1)%GT.L.length}
   if(tick%30===1)brush();
-  timed('painting',()=>{const plain=SET.paint?rt2.texture:src,c=passC.uniforms;if(SET.paint)runPass(passA,src,rt2);runPass(passB,plain,rt3);renderer.getDrawingBufferSize(c.uFine.value);c.uDab.value=Math.max(.8,c.uFine.value.y/820);c.tFine.value=src;c.tPlain.value=plain;runPass(passC,rt3.texture,null)})}
+  timed('painting',()=>{const plain=SET.paint?rt2.texture:src,c=passC.uniforms;if(SET.paint)runPass(passA,src,rt2);runPass(passB,plain,rt3);renderer.getDrawingBufferSize(c.uFine.value);c.uDab.value=Math.max(.8,c.uFine.value.y/820);c.tFine.value=src;c.tPlain.value=plain;ballOnScreen();c.uCargo.value=LK.stuck.length?1:0;runPass(passC,rt3.texture,null)})}
 function frameLoop(){if(!(window.DBG&&DBG.pause))try{const a=performance.now();lurkFrame();GT.cpu+=(performance.now()-a-GT.cpu)*.06}catch(e){reportErr(e,'main loop')}requestAnimationFrame(frameLoop)}
 updatePaint();
 /* brush size follows the size of the picture, so a big laptop screen isn't painted with a tiny brush */
 function brush(){const v=BASE;passA.uniforms.uRad.value=1.6*clamp(Math.sqrt(v.x*v.y)/720,1,1.9)}
 brush();
 setTimeout(()=>{try{enterArea(AREAS[0]);lurkSetup();requestAnimationFrame(frameLoop)}catch(e){reportErr(e,'start');$('lkLoad').textContent='The paddock would not load: '+e.message}},80);
-if(/[?&]debug/.test(location.search))window.DBG={GT,CO,GOALS,POPS,showGot,applyRes,BASE,get HQ(){return HQ},set HQ(v){HQ=v},thump,speedStep,get RQ(){return RQ},startDawn,AU,U,TILES,TR,LK,SET,applySet,renderer,scene,shadowPass,sphereCube,passes:{passA,passB,passL},runPass,rt,rt2,rtW,A,get insts(){return[CROPS,WH]},pause:false,draw:false,sim(n,f){for(let i=0;i<n;i++){f&&f(i);lurkFrame(1/30)}},shot(){S.legs=LK.stuck.length?1:0;S.bend=LK.fin?S.bend:lerp(TUNE.bend[0],TUNE.bend[1],bulk());sphereCube(6);DBG.draw=true;brush();tick=3;lurkFrame(1/60);tick=4;lurkFrame(1/60);DBG.draw=false},keys,camera,TUNE,P,get S(){return S},get WH(){return WH},startFinale,get CROPS(){return CROPS},uvAt,get A(){return A},get VW(){return VW},begin,placeSphere,get fps(){return fps},get q(){return quality}};
+if(/[?&]debug/.test(location.search))window.DBG={GT,passC,snd:()=>[AC&&AC._master.gain.value,tracks.summer],CO,GOALS,POPS,showGot,applyRes,BASE,get HQ(){return HQ},set HQ(v){HQ=v},thump,speedStep,get RQ(){return RQ},startDawn,AU,U,TILES,TR,LK,SET,applySet,renderer,scene,shadowPass,sphereCube,passes:{passA,passB,passL},runPass,rt,rt2,rtW,A,get insts(){return[CROPS,WH]},pause:false,draw:false,sim(n,f){for(let i=0;i<n;i++){f&&f(i);lurkFrame(1/30)}},shot(){S.legs=LK.stuck.length?1:0;S.bend=LK.fin?S.bend:lerp(TUNE.bend[0],TUNE.bend[1],bulk());sphereCube(6);DBG.draw=true;brush();tick=3;lurkFrame(1/60);tick=4;lurkFrame(1/60);DBG.draw=false},keys,camera,TUNE,P,get S(){return S},get WH(){return WH},startFinale,get CROPS(){return CROPS},uvAt,get A(){return A},get VW(){return VW},begin,placeSphere,get fps(){return fps},get q(){return quality}};
 })();
 </script>
 </body></html>
