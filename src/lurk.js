@@ -602,17 +602,12 @@ const passC=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:null},tFine:{val
   void main(){vec3 land=texture2D(tDiffuse,vUv).rgb;vec4 f=texture2D(tFine,vUv,-1.);float m=mark(f.a);vec2 asp=vec2(uFine.x/uFine.y,1.),p=(vUv-uBall.xy)*asp/max(uBall.z,1e-4);float near=uStrokes*step(.001,uBall.z)*(1.-step(1.9,length(p)));
     if(m<.01&&near<.5){gl_FragColor=vec4(land,1.);return;}
     vec3 col=land;
-    if(m>=.01){vec2 px=uDab*(1.+near*1.1)/uFine;vec3 best=f.rgb;float bv=1e9;for(int k=0;k<4;k++){vec2 d=vec2(k==0||k==3?-1.:1.,k<2?-1.:1.);vec3 a=vec3(0.),s=vec3(0.);float n=0.;
+    if(m>=.01){vec2 px=uDab*(1.+near*uCargo*step(f.a,.2)*.8)/uFine;vec3 best=f.rgb;float bv=1e9;for(int k=0;k<4;k++){vec2 d=vec2(k==0||k==3?-1.:1.,k<2?-1.:1.);vec3 a=vec3(0.),s=vec3(0.);float n=0.;
         for(int j=0;j<2;j++)for(int i=0;i<2;i++){vec4 c=texture2D(tFine,vUv+vec2(float(i),float(j))*d*px,-1.);float w=step(c.a,.6);a+=c.rgb*w;s+=c.rgb*c.rgb*w;n+=w;}
         if(n>1.5){a/=n;vec3 v=abs(s/n-a*a);float q=v.r+v.g+v.b;if(q<bv){bv=q;best=a;}}}
       col=mix(land,best*lit(vUv,land),m);}
-    if(near>.5){vec2 back=uBall.z/asp;float big=max(.19,uBall.w*11.),sm=max(.055,uBall.w*5.);
-      /* the mirror: two coats, broad then narrower */
-      if(length(p)<1.2&&m<.99)for(int n=0;n<2;n++){vec4 s=coat(p,n==0?big:big*.55,n==0?3.:57.,1.7);if(s.z>0.&&length(s.xy)<.97){vec4 c=pick(uBall.xy+s.xy*back);if(c.a>.62&&c.a<.9)col=mix(col,c.rgb*(1.+s.w),s.z*(1.-m)*(n==0?.95:step(.42,r1(s.xy*91.))*.9));}}
-      /* whatever is stuck to it: short fat dabs that break its outline. the face gets finer ones */
-      vec4 s=uCargo>.5?coat(p,sm,19.,2.6):vec4(0.);if(s.z>0.){vec4 c=pick(uBall.xy+s.xy*back);if(c.a<.15)col=mix(col,c.rgb*(1.+s.w*1.35),s.z*.94);}
-      s=m>.2&&f.a>.2&&length(p)<1.1?coat(p,sm*.36,71.,2.2):vec4(0.);if(s.z>0.){vec4 c=pick(uBall.xy+s.xy*back);if(c.a>.2&&c.a<.45&&m>.2)col=mix(col,c.rgb*(1.+s.w*1.2)+abs(s.w)*.12,s.z*.7);}}
-    if(near>.5&&length(p)<1.02){vec2 w=sin(gl_FragCoord.xy*1.05);col*=1.+(w.x*w.y)*.022;}
+    /* whatever is stuck to the ball: a light coat of short dabs, just breaking its outline. the ball itself and its face are left alone */
+    if(near>.5&&uCargo>.5&&(f.a<.15||f.a>.6)){vec2 back=uBall.z/asp;vec4 s=coat(p,max(.042,uBall.w*4.),19.,2.6);if(s.z>0.){vec4 c=pick(uBall.xy+s.xy*back);if(c.a<.15)col=mix(col,c.rgb*(1.+s.w*1.2),s.z*(f.a<.15?.8:.6));}}
     gl_FragColor=vec4(col,1.);}`});
 /* where the ball is in the picture, for the strokes: centre, radius (in screen heights), one pixel in ball radii */
 function ballOnScreen(){const b=passC.uniforms.uBall.value;if(!SET.paint){b.z=0;return}_pa.copy(S.g.position).project(camera);const d=S.g.position.distanceTo(camera.position),R=TUNE.R;if(_pa.z>1||d<R*1.05){b.z=0;return}
