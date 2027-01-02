@@ -483,8 +483,17 @@ function resetGame(){LK.over=false;LK.hour=16.4;LK.nSheep=LK.cut=LK.big=0;LK.got
   A.allSheep.forEach((q,i)=>{const h=LK.rest[i];q.taken=false;q.g.visible=true;q.sh.visible=true;q.x=h.x;q.z=h.z;q.tx=h.x;q.tz=h.z;q.yaw=h.yaw;q.state='graze';q.timer=Math.random()*5})}
 const _put={};function put(id,t){if(_put[id]!==t){_put[id]=t;$(id).textContent=t}}
 let hintT='';function hint(s){if(s!==hintT){hintT=s;$('lkHint').textContent=s}}
+/* the song, played through the same sound system as the voice (a separate music player gets blocked by phones and Safari, without a word) */
+function songPlayer(url){let buf=null,src=null,g=null,vol=0,want=false,busy=false,t0=0;
+  const start=()=>{if(!want||src||!buf||!AC)return;g=AC.createGain();g.gain.value=vol;g.connect(AC.destination);src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+    /* skip the scrap of silence at each end, so it loops cleanly */
+    const d=buf.getChannelData(0),n=d.length;let i=0,j=n-1;while(i<n&&Math.abs(d[i])<.002)i++;while(j>i&&Math.abs(d[j])<.002)j--;src.loopStart=i/buf.sampleRate;src.loopEnd=(j+1)/buf.sampleRate;src.connect(g);src.start(0,src.loopStart);t0=AC.currentTime};
+  const load=()=>{if(buf||busy)return;busy=true;fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>{const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;(COARSE&&C?new C(2,1,24000):AC).decodeAudioData(b,ok,no)})).then(b=>{buf=b;busy=false;start()}).catch(()=>{busy=false;setTimeout(()=>{if(want)load()},4000)})};
+  return{get paused(){return!want},play(){want=true;audio();load();start();return Promise.resolve()},pause(){want=false;if(src){try{src.stop()}catch(e){}src=null}},get volume(){return vol},set volume(v){vol=v;if(g)g.gain.value=v},get playing(){return!!src&&!!AC&&AC.state==='running'},get currentTime(){return src?AC.currentTime-t0:0}}}
+/* if the browser held the sound back at the start, the next key or tap lets it through */
+for(const k of['keydown','pointerup','touchend','click'])addEventListener(k,()=>{if(started&&AC&&AC.state!=='running')AC.resume().catch(()=>{})},{capture:true,passive:true});
 /* sound on and off: the button bottom right, or M */
-{const b=$('lkMute');const set=v=>{window.MUTED=v;b.classList.toggle('on',v);b.setAttribute('aria-label',v?'Sound on':'Mute');b.title=v?'Sound on (M)':'Mute (M)';if(AC&&AC._master)AC._master.gain.value=v?0:1;for(const k in tracks)tracks[k].muted=v};
+{const b=$('lkMute');const set=v=>{window.MUTED=v;b.classList.toggle('on',v);b.setAttribute('aria-label',v?'Sound on':'Mute');b.title=v?'Sound on (M)':'Mute (M)';if(AC&&AC._master)AC._master.gain.value=v?0:1};
   let v=false;try{v=localStorage.getItem('silver-drover-mute')==='1'}catch(e){}set(v);
   window.flipMute=()=>{set(!window.MUTED);try{localStorage.setItem('silver-drover-mute',window.MUTED?'1':'0')}catch(e){}};b.onclick=()=>{b.blur();flipMute()}}
 function lurkKey(k,e){if(k==='m'&&!(e&&e.repeat)&&!(e&&(e.ctrlKey||e.metaKey)))flipMute();if([' ','arrowup','arrowdown'].includes(k)&&LK.mode!=='title'&&!LK.over)e.preventDefault();return true}
@@ -669,6 +678,6 @@ updatePaint();
 function brush(){const v=BASE;passA.uniforms.uRad.value=1.6*clamp(Math.sqrt(v.x*v.y)/720,1,1.9)}
 brush();
 setTimeout(()=>{try{enterArea(AREAS[0]);lurkSetup();requestAnimationFrame(frameLoop)}catch(e){reportErr(e,'start');$('lkLoad').textContent='The paddock would not load: '+e.message}},80);
-if(/[?&]debug/.test(location.search))window.DBG={GT,passC,get spoke(){return spoke},snd:()=>[AC&&AC._master.gain.value,tracks.summer],CO,GOALS,POPS,showGot,applyRes,BASE,get HQ(){return HQ},set HQ(v){HQ=v},thump,speedStep,get RQ(){return RQ},startDawn,AU,U,TILES,TR,LK,SET,applySet,renderer,scene,shadowPass,sphereCube,passes:{passA,passB,passL},runPass,rt,rt2,rtW,A,get insts(){return[CROPS,WH]},pause:false,draw:false,sim(n,f){for(let i=0;i<n;i++){f&&f(i);lurkFrame(1/30)}},shot(){S.legs=LK.stuck.length?1:0;S.bend=LK.fin?S.bend:lerp(TUNE.bend[0],TUNE.bend[1],bulk());sphereCube(6);DBG.draw=true;brush();tick=3;lurkFrame(1/60);tick=4;lurkFrame(1/60);DBG.draw=false},keys,camera,TUNE,P,get S(){return S},get WH(){return WH},startFinale,get CROPS(){return CROPS},uvAt,get A(){return A},get VW(){return VW},begin,placeSphere,get fps(){return fps},get q(){return quality}};
+if(/[?&]debug/.test(location.search))window.DBG={GT,passC,get spoke(){return spoke},snd:()=>[AC&&AC._master.gain.value,tracks.summer,AC&&AC.state,AC],CO,GOALS,POPS,showGot,applyRes,BASE,get HQ(){return HQ},set HQ(v){HQ=v},thump,speedStep,get RQ(){return RQ},startDawn,AU,U,TILES,TR,LK,SET,applySet,renderer,scene,shadowPass,sphereCube,passes:{passA,passB,passL},runPass,rt,rt2,rtW,A,get insts(){return[CROPS,WH]},pause:false,draw:false,sim(n,f){for(let i=0;i<n;i++){f&&f(i);lurkFrame(1/30)}},shot(){S.legs=LK.stuck.length?1:0;S.bend=LK.fin?S.bend:lerp(TUNE.bend[0],TUNE.bend[1],bulk());sphereCube(6);DBG.draw=true;brush();tick=3;lurkFrame(1/60);tick=4;lurkFrame(1/60);DBG.draw=false},keys,camera,TUNE,P,get S(){return S},get WH(){return WH},startFinale,get CROPS(){return CROPS},uvAt,get A(){return A},get VW(){return VW},begin,placeSphere,get fps(){return fps},get q(){return quality}};
 })();
 </script>

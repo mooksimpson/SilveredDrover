@@ -31,7 +31,7 @@ sub('  for(const k in A.veg)if(A.veg[k].length)billboards(','  clearField(A);for
 sub("summer:'audio/music-golden-summer.mp3'","summer:'audio/great-southern-friend.mp3'");sub("const MUSIC_VOL=.32;","const MUSIC_VOL=.62;")
 # mute: everything the game plays goes through one volume, and the music through its own
 sub("if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();","if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const g=AC.createGain();g.connect(AC.destination);g.gain.value=window.MUTED?0:1;Object.defineProperty(AC,'destination',{value:g});AC._master=g}")
-sub("const a=new Audio(MUSIC[id]);","const a=new Audio(MUSIC[id]);a.muted=!!window.MUTED;")
+sub("const a=new Audio(MUSIC[id]);","const a=songPlayer(MUSIC[id]);")
 # music drops right down under the whisper
 sub('(talkOrb&&performance.now()<(window._duckUntil||0))||tun.on?.35:1','performance.now()<(window._duckUntil||0)?.22:1')
 sub('want-a.volume)*Math.min(1,dt*1.2)','want-a.volume)*Math.min(1,dt*(want<a.volume?6:1.2))')
