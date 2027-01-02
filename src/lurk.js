@@ -178,15 +178,19 @@ function flyStep(dt,t){if(!FLY)return;const F=LK.fin,W=LK.dawn,on=!!F||!!W&&FLY.
 
 /* ---------- his voice ---------- */
 const LINES={beaut:'What a beaut!',pearler:'What a pearler!',ripper:'Little ripper!',beauty:'You beauty!',cracker:'What a cracker of a day!',again:'Go again?',crack:'Have a crack!',more:'Let’s grab some more of these little bastards',dusk:'What a cracker!',slow:'Christ, couldn\'t organise a piss up in a brewery',
-  sheep1:'Sheep!',sheep2:'Another sheep!',sheep3:'What a woolly one!',sheep4:'Come on Jumbuck',horse1:'Come on horsie!',horse2:'Giddy up, horse!',cow1:'Moo Cow!',cow2:'Big cow!',fox1:'Fox!',fox2:'Got the fox!'};
-const VOX={},CHAT=['beaut','pearler','ripper','beauty'];let voxBusy=0,voxLoad=false,sayT=0,chatT=0,lastChat='',sheepCall=0;
+  sheep1:'Sheep!',sheep2:'Another sheep!',sheep3:'What a woolly one!',sheep4:'Come on Jumbuck',horse1:'Come on horsie!',horse2:'Giddy up, horse!',cow1:'Moo Cow!',cow2:'Big cow!',fox1:'Fox!',fox2:'Got the fox!',garden:'Do some Gardening!',getem:'Go get ’em!',letsgo:'Let’s go!',yes:'Yes!'};
+const GARDENY=/rose|hollyhock|foxglove|agapanthus|lavender|curse/,VOX={},CHAT=['beaut','pearler','ripper','beauty','yes','getem'];let voxBusy=0,voxLoad=false,sayT=0,chatT=0,lastChat='',sheepCall=0;
 let voxP=null,catchT=0;function loadVoice(){return voxP||(voxP=fetchVoice())}
 async function fetchVoice(){const c=audio();if(!c||voxLoad)return;voxLoad=true;await Promise.all(Object.keys(LINES).map(async k=>{try{const b=await fetch('audio/voice/'+k+'.mp3',{cache:'no-cache'}).then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()});VOX[k]=await new Promise((ok,no)=>c.decodeAudioData(b,ok,no))}catch(e){}}))}
 function say(k,late){const c=audio(),b=VOX[k];if(c&&b){const n=c.createBufferSource(),g=c.createGain();n.buffer=b;n.playbackRate.value=.97+Math.random()*.06;g.gain.value=1;n.connect(g);g.connect(c.destination);n.start(c.currentTime+(late||0));window._duckUntil=performance.now()+((late||0)+b.duration-1)*1000}
   const e=$('lkSay');e.textContent=LINES[k];sayT=LK.t+Math.max(1.9,(b?b.duration-1.5:LINES[k].length*.07)+(late||0)+.3);voxBusy=LK.t+(late||0)+(b?b.duration-1.6:1.4)}
 /* animals get called out; a run of sheep doesn't get shouted one by one */
-function callOut(kind){catchT=LK.t;if(kind==='sheep'){sheepCall++;if(LK.t<voxBusy+.15)return;say(sheepCall%5===0?'sheep4':pick(sheepCall<2?['sheep1']:['sheep1','sheep2','sheep3']),.1)}else say(kind+(Math.random()<.5?1:2),.5);chatT=Math.max(chatT,LK.t+5)}
-function chatter(){if(LK.fin||LK.dawn||LK.mode!=='sphere')return;if(!chatT)chatT=LK.t+8;const quiet=LK.t>voxBusy+1;
+function callOut(kind){catchT=LK.t;if(kind==='sheep'){sheepCall++;if(LK.t<voxBusy+.15)return;say(sheepCall%5===0?'sheep4':pick(sheepCall<2?['sheep1']:['sheep1','sheep2','sheep3','yes']),.1)}else say(kind+(Math.random()<.5?1:2),.5);chatT=Math.max(chatT,LK.t+5)}
+/* rolling up to the cottage garden while there's still a good bit of it standing: said once each visit */
+let gardenNear=false,gardenT=0;
+function gardenCall(){if(LK.t<gardenT)return;gardenT=LK.t+.3;let on=0,all=0,d=1e9;for(const c of CROPS)if(GARDENY.test(c.kind))for(const q of c.L){all++;if(q.on){on++;d=Math.min(d,Math.hypot(q.x-S.x,q.z-S.z))}}
+  if(d>45)gardenNear=false;else if(!gardenNear&&d<20&&on>all*.35&&LK.t>voxBusy+.2){gardenNear=true;say('garden');chatT=Math.max(chatT,LK.t+7);catchT=Math.max(catchT,LK.t-12)}}
+function chatter(){if(LK.fin||LK.dawn||LK.mode!=='sphere')return;if(!chatT)chatT=LK.t+8;gardenCall();const quiet=LK.t>voxBusy+1;
   /* half a minute without catching a thing: a nudge, or the brewery if they've got next to nothing after a full minute */
   if(!LK.auto&&LK.t-catchT>30&&quiet&&freeSheep().length&&LK.hour<19.6){const hopeless=LK.t-LK.t0>60&&LK.stuck.length<4;say(hopeless?'slow':'more');catchT=LK.t+(hopeless?30:12);chatT=LK.t+14;return}
   if(LK.t>chatT&&quiet&&S.sp>3){const late=LK.hour>=18.2;let k='dusk';if(!late){do k=pick(CHAT);while(k===lastChat);lastChat=k}say(k);chatT=LK.t+(late?22:13)+Math.random()*12}}
@@ -259,9 +263,9 @@ function coach(dt){const off=LK.mode!=='sphere'||LK.auto||LK.over||LK.fin||LK.da
     const near=S.sp>3&&(freeSheep().some(ahead)||LK.horses.some(q=>!q.taken&&ahead(q))||CROPS.some(c=>c.kind!=='capeweed'&&c.L.some((q,i)=>i%9===0&&q.on&&ahead(q)))||WH.L.some((c,i)=>i%40===0&&c[5]&&ahead({x:c[0],z:c[2]})));
     CO.lost=S.sp>3&&!near?CO.lost+.5:near?0:CO.lost;const quiet=LK.t-CO.last,left=LK.hour<19.7;
     if(!CO.goal&&left&&LK.t>CO.until){
-      if(CO.lost>=4.5&&quiet>5&&CO.mapN<3&&LK.t-CO.mapT>28&&LK.t>voxBusy){CO.lost=0;CO.last=Math.max(CO.last,LK.t-5);pingMap('Have a look at the map. The white dots are sheep. Go Get ’em.')}
+      if(CO.lost>=4.5&&quiet>5&&CO.mapN<3&&LK.t-CO.mapT>28&&LK.t>voxBusy){CO.lost=0;CO.last=Math.max(CO.last,LK.t-5);pingMap('Have a look at the map. The white dots are sheep. Go Get ’em.');say('getem')}
       else if(quiet>(near?15:9)&&LK.t>voxBusy){let best=null,bs=1e9;for(const G of GOALS){const L=G.at();if(!L.length)continue;const d=Math.min(...L.map(q=>Math.hypot(q.x-S.x,q.z-S.z))),seen=L.some(onScreen),sc=d+(G.far||0)+(seen?0:30)+(CO.said[G.k]||0)*70+((LK.got[G.k]||0)>2?25:0);if(sc<bs){bs=sc;best=G}}
-        if(best){CO.goal=best;best.hit=0;CO.said[best.k]=(CO.said[best.k]||0)+1;CO.t=LK.t+13;CO.text=best.say;CO.until=LK.t+5.5;CO.L=null;if(!best.at().some(onScreen))pingMap()}}}}
+        if(best){if(best.k==='garden'&&LK.t>voxBusy){say('garden');gardenNear=true}CO.goal=best;best.hit=0;CO.said[best.k]=(CO.said[best.k]||0)+1;CO.t=LK.t+13;CO.text=best.say;CO.until=LK.t+5.5;CO.L=null;if(!best.at().some(onScreen))pingMap()}}}}
   const G=CO.goal;if(G&&LK.t>CO.t){CO.goal=null;CO.last=Math.max(CO.last,LK.t-1)}
   const L=CO.goal?G.at().map(q=>({q,d:Math.hypot(q.x-S.x,q.z-S.z)})).sort((a,b)=>a.d-b.d).slice(0,3):[];CO.L=L.map(o=>o.q);
   if(CO.mk)CO.mk.forEach((o,i)=>{const e=L[i];o.visible=!!e&&(e.d<9||onScreen(e.q));if(!o.visible)return;const q=e.q,c=Math.hypot(q.x-camera.position.x,q.z-camera.position.z),s=clamp(c*.034,1,6.5),hp=Math.abs(Math.sin(LK.t*4.6+i*.9));o.position.set(q.x,A.height(q.x,q.z)+G.up+(.25+hp*.95)*s,q.z);o.scale.set(s*(1+.12*(1-hp)),s*(1-.14*(1-hp)),s);o.rotation.set(0,Math.atan2(camera.position.x-q.x,camera.position.z-q.z),0)})}
@@ -428,13 +432,13 @@ function fenceIn(){for(const q of A.allSheep){if(q.taken)continue;const x=q.x-VW
 /* ---------- screens and buttons ---------- */
 function card(h,p,p2,b,no){$('lkH').textContent=h;$('lkP').textContent=p;$('lkP2').textContent=p2;$('lkGo1').textContent=b;$('lkGo1').hidden=false;$('lkStart').hidden=true;$('lkGo2').hidden=!no;$('lkGo2').textContent=no||'';$('lkCard').hidden=false;$('lkMap').hidden=true;$('lkCtl').hidden=true;$('lkTop').hidden=true;hint('')}
 /* from the title: straight into the afternoon. Moving starts it too, and keeps you moving */
-function begin(go){const held=go?[...keys]:[];started=true;audio();loadSounds();loadVoice().then(()=>{if(LK.mode==='sphere'&&!LK.fin&&!LK.auto&&LK.t-LK.t0<4)say('crack')});musicTo('summer');resetGame();
+function begin(go){const held=go?[...keys]:[];started=true;audio();loadSounds();loadVoice().then(()=>{if(LK.mode==='sphere'&&!LK.fin&&!LK.auto&&LK.t-LK.t0<4)say(pick(['crack','letsgo']))});musicTo('summer');resetGame();
   const[x,z]=VW.at(24,-9);placeSphere(x,z);P.yaw=VW.yaw+Math.PI;P.pitch=-.14;playOn(false);S.fy=P.yaw;S.ft=-.4;S.tv=0;S.smile=TUNE.smile[0];S.face.quaternion.setFromEuler(_eu.set(S.ft,S.fy,0));   /* starts face to face with you */
   for(const k of held)keys.add(k);if(go){S.faced=false;S.still=0}
   sphereCube(6)}
 /* the day starts: either you have the controls, or it plays itself */
 function playOn(auto){LK.auto=!!auto;LK.dawn=null;LK.over=false;LK.mode='sphere';keys.clear();$('lkCard').hidden=true;$('lkTop').hidden=$('lkMap').hidden=!!auto;$('lkCtl').hidden=!!auto||COARSE;$('lkAgain').hidden=!auto;
-  paintMini();dayHour=LK.hour=16.4;lightAcc=1;LK.t0=catchT=LK.t;coachReset();S.still=TUNE.idle+1;S.faced=true;S.leaving=null;AU.tgt=null;AU.rest=auto?1.5:0;AU.next=LK.t+20;AU.yaw=P.yaw;AU.dir=P.yaw+Math.PI;if(!auto&&VOX.crack)say('crack')}
+  paintMini();dayHour=LK.hour=16.4;lightAcc=1;LK.t0=catchT=LK.t;coachReset();gardenNear=false;gardenT=0;S.still=TUNE.idle+1;S.faced=true;S.leaving=null;AU.tgt=null;AU.rest=auto?1.5:0;AU.next=LK.t+20;AU.yaw=P.yaw;AU.dir=P.yaw+Math.PI;if(!auto&&VOX.crack)say('crack')}
 
 /* ---------- night into day: the whole next morning goes past in a few seconds. Nothing jumps. Animals trot home, crops grow back, the sphere floats to the start and comes down ---------- */
 function startDawn(auto){const busy=LK.stuck.length>0,h0=LK.fin?dayHour:LK.hour;const[x,z]=VW.at(24,-9);$('lkCard').hidden=$('lkTop').hidden=$('lkMap').hidden=$('lkCtl').hidden=true;$('lkAgain').hidden=!auto;hint('');
@@ -609,6 +613,9 @@ const passC=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:null},tFine:{val
     /* whatever is stuck to the ball: a light coat of short dabs, just breaking its outline. the ball itself and its face are left alone */
     if(near>.5&&uCargo>.5&&(f.a<.15||f.a>.6)){vec2 back=uBall.z/asp;vec4 s=coat(p,max(.042,uBall.w*4.),19.,2.6);if(s.z>0.){vec4 c=pick(uBall.xy+s.xy*back);if(c.a<.15)col=mix(col,c.rgb*(1.+s.w*1.2),s.z*(f.a<.15?.8:.6));}}
     gl_FragColor=vec4(col,1.);}`});
+/* the ball's exact outline as the camera sees it, for the land painter */
+function ballOutline(){const u=passA.uniforms,d=S.g.position.distanceTo(camera.position),t=Math.tan(camera.fov*Math.PI/360),sn=TUNE.R/d;if(sn>.95){u.uBC.value.w=0;return}
+  _pa.copy(S.g.position).applyMatrix4(camera.matrixWorldInverse).normalize();u.uBC.value.set(_pa.x,_pa.y,_pa.z,1-sn*sn);u.uTan.value.set(t*camera.aspect,t);u.uRim.value=.02+sn*.06}
 /* where the ball is in the picture, for the strokes: centre, radius (in screen heights), one pixel in ball radii */
 function ballOnScreen(){const b=passC.uniforms.uBall.value;if(!SET.paint){b.z=0;return}_pa.copy(S.g.position).project(camera);const d=S.g.position.distanceTo(camera.position),R=TUNE.R;if(_pa.z>1||d<R*1.05){b.z=0;return}
   const k=R/Math.sqrt(d*d-R*R)/(2*Math.tan(camera.fov*Math.PI/360));b.set(_pa.x*.5+.5,_pa.y*.5+.5,k,1/Math.max(1,k*passC.uniforms.uFine.value.y)*passB.uniforms.uDpr.value)}
@@ -653,7 +660,7 @@ function lurkFrame(fixed){const raw=fixed||clock.getDelta(),dt=Math.min(raw,.05)
   const v=_v3.set(S.g.position.x,S.g.position.y,S.g.position.z),dd=v.distanceTo(camera.position);v.project(camera);const lu=passL.uniforms;let src=rt.texture;
   if((S.bend||0)>.004&&v.z<1&&dd>TUNE.R*1.5){lu.uC.value.set(v.x*.5+.5,v.y*.5+.5);lu.uR.value=TUNE.R/Math.sqrt(dd*dd-25)/Math.tan(camera.fov*Math.PI/360)*.5;lu.uA.value=camera.aspect;{const a=S.bend||0;lu.uW.value=lerp(.4,2.2,a);lu.uK.value=.6*a;lu.uS.value=.5*a;lu.uT.value=t;S.legs=lerp(S.legs||0,LK.stuck.length?1:0,Math.min(1,dt*3));lu.uI.value=(.08+.2*LK.big)*S.legs}timed('distortion',()=>runPass(passL,rt.texture,rtW));src=rtW.texture}else if(GT.L[GT.want]==='distortion'){GT.ms.distortion=0;GT.want=(GT.want+1)%GT.L.length}
   if(tick%30===1)brush();
-  timed('painting',()=>{const plain=SET.paint?rt2.texture:src,c=passC.uniforms;if(SET.paint)runPass(passA,src,rt2);runPass(passB,plain,rt3);renderer.getDrawingBufferSize(c.uFine.value);c.uDab.value=Math.max(.8,c.uFine.value.y/820);c.tFine.value=src;c.tPlain.value=plain;ballOnScreen();c.uCargo.value=LK.stuck.length?1:0;runPass(passC,rt3.texture,null)})}
+  timed('painting',()=>{const plain=SET.paint?rt2.texture:src,c=passC.uniforms;if(SET.paint){ballOutline();runPass(passA,src,rt2)}runPass(passB,plain,rt3);renderer.getDrawingBufferSize(c.uFine.value);c.uDab.value=Math.max(.8,c.uFine.value.y/820);c.tFine.value=src;c.tPlain.value=plain;ballOnScreen();c.uCargo.value=LK.stuck.length?1:0;runPass(passC,rt3.texture,null)})}
 function frameLoop(){if(!(window.DBG&&DBG.pause))try{const a=performance.now();lurkFrame();GT.cpu+=(performance.now()-a-GT.cpu)*.06}catch(e){reportErr(e,'main loop')}requestAnimationFrame(frameLoop)}
 updatePaint();
 /* brush size follows the size of the picture, so a big laptop screen isn't painted with a tiny brush */

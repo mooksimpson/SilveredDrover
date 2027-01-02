@@ -127,9 +127,14 @@ for n,o in((0,"-o.x,-o.y"),(1,"o.x,-o.y"),(2,"o.x,o.y"),(3,"-o.x,o.y")):
 sub("m0/=9.;m1/=9.;m2/=9.;m3/=9.;","w=max(w,vec4(.001));m0/=w.x;m1/=w.y;m2/=w.z;m3/=w.w;")
 sub("abs(s0/9.-m0*m0),v1=abs(s1/9.-m1*m1),v2=abs(s2/9.-m2*m2),v3=abs(s3/9.-m3*m3)","abs(s0/w.x-m0*m0),v1=abs(s1/w.y-m1*m1),v2=abs(s2/w.z-m2*m2),v3=abs(s3/w.w-m3*m3)")
 sub("float a0=v0.r+v0.g+v0.b,a1=v1.r+v1.g+v1.b,a2=v2.r+v2.g+v2.b,a3=v3.r+v3.g+v3.b;","vec4 few=step(w,vec4(1.5))*9.;float a0=v0.r+v0.g+v0.b+few.x,a1=v1.r+v1.g+v1.b+few.y,a2=v2.r+v2.g+v2.b+few.z,a3=v3.r+v3.g+v3.b+few.w;")
-# the ball and the land never mix under the brush, so the ball keeps a clean round edge
+# the ball and the land never mix under the brush, so the ball keeps a clean round edge. Inside or outside is worked out from where
+# the ball really is, not from the marks, so a half-faded tree in front of it still gets painted together with it
 assert h.count("q=max(all,step(.5,t.a));")==4
-h=h.replace("q=max(all,step(.5,t.a));","q=max(all,step(.5,t.a)*(1.-abs(step(t.a,.875)-ball)));");sub("float mk=texture2D(tDiffuse,uv).a;","float ball=step(texture2D(tDiffuse,uv).a,.875);")
+for o in("-o.x,-o.y","o.x,-o.y","o.x,o.y","-o.x,o.y"):
+    sub("t=texture2D(tDiffuse,uv+vec2(%s));q=max(all,step(.5,t.a));"%o,"t=texture2D(tDiffuse,uv+vec2(%s));q=max(all,step(.5,t.a)*(rim?1.-abs(inB(uv+vec2(%s))-ball):1.));"%(o,o))
+sub("float mk=texture2D(tDiffuse,uv).a;","float g0=ballAt(uv),ball=step(0.,g0);bool rim=uBC.w>0.&&abs(g0)<uRim;")
+sub("uniform float uRad,uWarp,uWob,uWT;varying vec2 vUv;","uniform float uRad,uWarp,uWob,uWT,uRim;uniform vec4 uBC;uniform vec2 uTan;varying vec2 vUv;\n    float ballAt(vec2 u){vec3 r=vec3((u*2.-1.)*uTan,-1.);float d=dot(r,uBC.xyz);return d*d/dot(r,r)-uBC.w;}float inB(vec2 u){return step(0.,ballAt(u));}")
+sub("uWarp:{value:0},uWob:{value:0},uWT:{value:0}}","uWarp:{value:0},uWob:{value:0},uWT:{value:0},uBC:{value:new THREE.Vector4()},uRim:{value:.05},uTan:{value:new THREE.Vector2(1,1)}}")
 i=h.index('updatePaint();\nenterArea(AREAS[0]);');h=h[:i]+open('lurk.js',encoding='utf8').read()+'</body></html>\n'
 os.makedirs(OUT,exist_ok=True);open(OUT+'index.html','w',encoding='utf8').write(h)
 for f in re.findall(r'src="((?:lib|models)/[^"]+)"',h)+['audio/magpie.mp3','audio/sheep.mp3','audio/kookaburra.mp3','audio/quiet-bush.mp3','audio/whipbird.mp3']:
