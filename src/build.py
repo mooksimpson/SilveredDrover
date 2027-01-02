@@ -113,6 +113,13 @@ sub("abs(s0/16.-m0*m0),v1=abs(s1/16.-m1*m1),v2=abs(s2/16.-m2*m2),v3=abs(s3/16.-m
 # shadow map: nothing in it needs to look up shadows, and it can be a bit smaller
 sub("renderer.setRenderTarget(shadowRT);renderer.clear();renderer.render(scene,sunCam);","U.uShadowOn.value=0;renderer.setRenderTarget(shadowRT);renderer.clear();renderer.render(scene,sunCam);")
 sub("const SHS=LITE?1024:2048,","const SHS=LITE?1024:1536,")
+# the landscape is painted without the animals in it (they are marked by alpha 0), so they don't smear into the paint
+sub("m2=m0,m3=m0,s0=m0,s1=m0,s2=m0,s3=m0,c;","m2=m0,m3=m0,s0=m0,s1=m0,s2=m0,s3=m0,c;vec4 w=vec4(0.),t;float q,all=1.-step(.5,texture2D(tDiffuse,uv).a);")
+for n,o in((0,"-o.x,-o.y"),(1,"o.x,-o.y"),(2,"o.x,o.y"),(3,"-o.x,o.y")):
+    sub("c=texture2D(tDiffuse,uv+vec2(%s)).rgb;m%d+=c;s%d+=c*c;"%(o,n,n),"t=texture2D(tDiffuse,uv+vec2(%s));q=max(all,step(.5,t.a));c=t.rgb*q;m%d+=c;s%d+=c*t.rgb;w[%d]+=q;"%(o,n,n,n))
+sub("m0/=9.;m1/=9.;m2/=9.;m3/=9.;","w=max(w,vec4(.001));m0/=w.x;m1/=w.y;m2/=w.z;m3/=w.w;")
+sub("abs(s0/9.-m0*m0),v1=abs(s1/9.-m1*m1),v2=abs(s2/9.-m2*m2),v3=abs(s3/9.-m3*m3)","abs(s0/w.x-m0*m0),v1=abs(s1/w.y-m1*m1),v2=abs(s2/w.z-m2*m2),v3=abs(s3/w.w-m3*m3)")
+sub("float a0=v0.r+v0.g+v0.b,a1=v1.r+v1.g+v1.b,a2=v2.r+v2.g+v2.b,a3=v3.r+v3.g+v3.b;","vec4 few=step(w,vec4(1.5))*9.;float a0=v0.r+v0.g+v0.b+few.x,a1=v1.r+v1.g+v1.b+few.y,a2=v2.r+v2.g+v2.b+few.z,a3=v3.r+v3.g+v3.b+few.w;")
 i=h.index('updatePaint();\nenterArea(AREAS[0]);');h=h[:i]+open('lurk.js',encoding='utf8').read()+'</body></html>\n'
 os.makedirs(OUT,exist_ok=True);open(OUT+'index.html','w',encoding='utf8').write(h)
 for f in re.findall(r'src="((?:lib|models)/[^"]+)"',h)+['audio/magpie.mp3','audio/sheep.mp3','audio/kookaburra.mp3','audio/quiet-bush.mp3','audio/whipbird.mp3','audio/music-golden-summer.mp3']:
